@@ -1,5 +1,7 @@
 # Persistent Multiplayer Tables Design
 
+> **Historical, superseded:** This proposal includes Cloud Functions. It predates the Spark-only requirement and must not be implemented or deployed. See [the current document register](../../README.md).
+
 ## Intent
 
 Make code-based multiplayer reliable and keep a player's shared table available from their account after they leave or the original host goes offline. Guests can still solve puzzles solo.

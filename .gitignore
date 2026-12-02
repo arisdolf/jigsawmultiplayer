@@ -11,6 +11,9 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
 *-firebase-adminsdk-*.json
 
 # Editor directories and files
@@ -23,3 +26,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+/.codex-tmp/
+/problem.png

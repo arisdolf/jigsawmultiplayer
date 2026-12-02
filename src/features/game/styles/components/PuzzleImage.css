@@ -1,0 +1,41 @@
+.puzzle-image-crop {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+}
+
+.puzzle-image-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: var(--puzzle-aspect, 1.5);
+  overflow: hidden;
+  container-type: size;
+  transform: translate(-50%, -50%);
+}
+
+.puzzle-image-crop.is-cover .puzzle-image-frame {
+  width: max(100cqw, calc(100cqh * var(--puzzle-aspect, 1.5)));
+  height: max(100cqh, calc(100cqw / var(--puzzle-aspect, 1.5)));
+}
+
+.puzzle-image-crop.is-contain .puzzle-image-frame {
+  width: min(100cqw, calc(100cqh * var(--puzzle-aspect, 1.5)));
+  height: min(100cqh, calc(100cqw / var(--puzzle-aspect, 1.5)));
+}
+
+.puzzle-image-frame img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(var(--puzzle-rotation, 0deg));
+}
+
+.puzzle-image-frame img.is-quarter-turn {
+  width: 100cqh;
+  height: 100cqw;
+}

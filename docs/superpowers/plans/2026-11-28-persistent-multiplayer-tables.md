@@ -1,5 +1,7 @@
 # Persistent Multiplayer Tables Implementation Plan
 
+> **Historical, superseded:** This plan includes Cloud Functions. It predates the Spark-only requirement and must not be implemented or deployed. See [the current document register](../../README.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make multiplayer code joins account-only, reliable, and persistent while keeping guest solo play available.

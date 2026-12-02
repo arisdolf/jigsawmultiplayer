@@ -1,0 +1,12 @@
+{
+  "name": "JigsawMult",
+  "short_name": "JigsawMult",
+  "description": "Assemble jigsaw puzzles solo or with friends in real time.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafcff",
+  "theme_color": "#5d89b0",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

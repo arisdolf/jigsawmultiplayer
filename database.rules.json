@@ -6,21 +6,36 @@
     "tableCodes": {
       "$code": {
         ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
-        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && ((!data.exists() && newData.val() == auth.uid) || (data.val() == auth.uid && newData.val() == auth.uid))",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && ((!data.exists() && newData.isString() && newData.val() == auth.uid) || (data.val() == auth.uid && !newData.exists()))",
         ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.isString()"
+      }
+    },
+
+    "roomJoinAttempts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && (!newData.exists() || (newData.hasChildren(['attemptedAt', 'code']) && newData.child('attemptedAt').isNumber() && newData.child('attemptedAt').val() <= now && newData.child('attemptedAt').val() >= now - 10000 && newData.child('code').isString() && newData.child('code').val().matches(/^[A-HJ-NP-Z2-9]{6}$/) && (!data.exists() || newData.child('attemptedAt').val() >= data.child('attemptedAt').val() + 3000)))",
+        ".validate": "newData.hasChildren(['attemptedAt', 'code']) && newData.child('attemptedAt').isNumber() && newData.child('code').isString() && newData.child('code').val().matches(/^[A-HJ-NP-Z2-9]{6}$/)"
       }
     },
 
     "userTables": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous'",
+        ".write": "auth != null && auth.uid == $uid && !newData.exists()",
         "ownCode": {
-          ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous' && (!data.exists() || data.val() == newData.val()) && root.child('tableCodes').child(newData.val()).val() == auth.uid",
+          ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous' && (newData.exists() ? ((!data.exists() || data.val() == newData.val()) && root.child('tableCodes').child(newData.val()).val() == auth.uid) : (data.exists() && root.child('tableCodes').child(data.val()).val() == auth.uid))",
           ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{6}$/)"
+        },
+        "ownedCodes": {
+          "$code": {
+            ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous' && $code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && (newData.val() == true ? root.child('tableCodes').child($code).val() == auth.uid : (!newData.exists() && root.child('tableCodes').child($code).val() == auth.uid))",
+            ".validate": "newData.val() == true"
+          }
         },
         "joinedCodes": {
           "$code": {
-            ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous' && newData.val() == true && root.child('tableCodes').child($code).exists()",
+            ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous' && $code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && (newData.val() == true ? root.child('tableCodes').child($code).exists() : !newData.exists())",
             ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.val() == true"
           }
         }
@@ -30,7 +45,7 @@
     "tableState": {
       "$code": {
         ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('tableCodes').child($code).exists()",
-        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('tableCodes').child($code).exists()",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (newData.exists() ? (root.child('tableCodes').child($code).exists() && (root.child('tableCodes').child($code).val() == auth.uid || root.child('userTables').child(auth.uid).child('joinedCodes').child($code).val() == true)) : root.child('tableCodes').child($code).val() == auth.uid)",
         ".validate": "newData.hasChildren(['activeLevelId']) && newData.child('activeLevelId').isString()"
       }
     },
@@ -38,8 +53,9 @@
     "tableHistory": {
       "$code": {
         ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('tableCodes').child($code).exists()",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && !newData.exists() && root.child('tableCodes').child($code).val() == auth.uid",
         "$historyId": {
-          ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('tableCodes').child($code).exists() && newData.exists() && (!data.exists() || data.child('id').val() == newData.child('id').val())",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && !data.exists() && newData.child('id').val() == $historyId && newData.child('totalTime').isNumber() && newData.child('totalTime').val() >= 0 && (root.child('tableCodes').child($code).val() == auth.uid || (newData.child('roomId').isString() && root.child('rooms').child(newData.child('roomId').val()).child('meta').child('tableCode').val() == $code && root.child('rooms').child(newData.child('roomId').val()).child('players').child(auth.uid).exists()))",
           ".validate": "newData.hasChildren(['id', 'levelId', 'totalTime', 'completedAt'])"
         }
       }
@@ -55,24 +71,24 @@
 
     "rooms": {
       "$roomId": {
+        ".write": "auth != null && data.exists() && !newData.exists() && (data.child('meta').child('permanent').val() == true ? root.child('tableCodes').child(data.child('meta').child('tableCode').val()).val() == auth.uid : data.child('meta').child('hostId').val() == auth.uid)",
         "meta": {
           ".read": "auth != null",
-          ".write": "auth != null && ((!data.exists() && newData.child('hostId').val() == auth.uid && newData.child('permanent').val() != true) || (data.exists() && data.child('permanent').val() != true && newData.child('permanent').val() != true && (data.child('hostId').val() == auth.uid || (root.child('rooms').child($roomId).child('players').child(auth.uid).exists() && !root.child('rooms').child($roomId).child('players').child(data.child('hostId').val()).exists()))) || (auth.token.firebase.sign_in_provider != 'anonymous' && newData.child('permanent').val() == true && newData.child('tableCode').isString() && root.child('tableCodes').child(newData.child('tableCode').val()).exists() && (data.exists() ? (data.child('permanent').val() == true && data.child('tableCode').val() == newData.child('tableCode').val()) : root.child('tableCodes').child(newData.child('tableCode').val()).val() == newData.child('ownerId').val())))",
+          ".write": "auth != null && ((!data.exists() && ((newData.child('permanent').val() == true && auth.token.firebase.sign_in_provider != 'anonymous' && newData.child('tableCode').isString() && newData.child('tableCode').val() == newData.child('roomCode').val() && root.child('tableCodes').child(newData.child('tableCode').val()).val() == newData.child('ownerId').val()) || (newData.child('permanent').val() != true && newData.child('hostId').val() == auth.uid))) || (data.exists() && data.child('permanent').val() != true && newData.child('permanent').val() != true && (data.child('hostId').val() == auth.uid || (root.child('rooms').child($roomId).child('players').child(auth.uid).exists() && !root.child('rooms').child($roomId).child('players').child(data.child('hostId').val()).exists()))) || (auth.token.firebase.sign_in_provider != 'anonymous' && data.child('permanent').val() == true && newData.child('permanent').val() == true && newData.child('tableCode').val() == data.child('tableCode').val() && newData.child('ownerId').val() == data.child('ownerId').val() && newData.child('hostId').val() == data.child('hostId').val() && newData.child('roomCode').val() == data.child('roomCode').val() && root.child('tableCodes').child(data.child('tableCode').val()).val() == data.child('ownerId').val() && (root.child('rooms').child($roomId).child('players').child(auth.uid).exists() || auth.uid == data.child('ownerId').val())))",
           ".validate": "newData.hasChildren(['roomCode', 'hostId', 'levelId', 'status', 'isPublic', 'createdAt', 'updatedAt']) && newData.child('roomCode').isString() && newData.child('roomCode').val().matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.child('hostId').isString() && newData.child('levelId').isString() && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'playing' || newData.child('status').val() == 'paused' || newData.child('status').val() == 'completed' || newData.child('status').val() == 'closed') && newData.child('isPublic').isBoolean() && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber() && (!newData.child('permanent').exists() || (newData.child('permanent').val() == true && newData.child('tableCode').val() == newData.child('roomCode').val() && newData.child('ownerId').isString())) && (!newData.child('multiplayerEnabled').exists() || (newData.child('multiplayerEnabled').isBoolean() && (newData.child('multiplayerEnabled').val() != true || auth.token.firebase.sign_in_provider != 'anonymous')))"
         },
 
         "players": {
           ".read": "auth != null",
-          ".write": "auth != null && root.child('rooms').child($roomId).child('meta').exists() && newData.child(auth.uid).child('uid').val() == auth.uid && (auth.token.firebase.sign_in_provider != 'anonymous' || root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid)",
           "$uid": {
-            ".write": "auth != null && ((($uid == auth.uid) && data.exists()) || root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid)",
-            ".validate": "!newData.exists() || (newData.child('uid').val() == $uid && newData.child('displayName').isString() && newData.child('displayName').val().length > 0 && newData.child('displayName').val().length <= 100 && newData.child('joinedAt').isNumber())"
+            ".write": "auth != null && root.child('rooms').child($roomId).child('meta').exists() && (($uid == auth.uid && (data.exists() || !newData.exists() || ((root.child('rooms').child($roomId).child('meta').child('permanent').val() == true ? auth.token.firebase.sign_in_provider != 'anonymous' : (auth.token.firebase.sign_in_provider != 'anonymous' || root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid)) && (root.child('rooms').child($roomId).child('meta').child('multiplayerEnabled').val() != false || root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid) && (root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid || (root.child('roomJoinAttempts').child(auth.uid).child('code').val() == root.child('rooms').child($roomId).child('meta').child('roomCode').val() && root.child('roomJoinAttempts').child(auth.uid).child('attemptedAt').val() >= now - 30000))))) || (!newData.exists() && data.exists() && (root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid || (root.child('rooms').child($roomId).child('meta').child('permanent').val() == true && root.child('rooms').child($roomId).child('players').child(auth.uid).exists() && ((data.child('lastSeenAt').isNumber() && data.child('lastSeenAt').val() <= now - 60000) || (!data.child('lastSeenAt').exists() && data.child('joinedAt').val() <= now - 60000))))))",
+            ".validate": "!newData.exists() || (newData.child('uid').val() == $uid && newData.child('displayName').isString() && newData.child('displayName').val().length > 0 && newData.child('displayName').val().length <= 100 && newData.child('joinedAt').isNumber() && (!newData.child('lastSeenAt').exists() || newData.child('lastSeenAt').isNumber()))"
           }
         },
 
         "game": {
           ".read": "auth != null",
-          ".write": "auth != null && ((root.child('rooms').child($roomId).child('meta').child('permanent').val() != true && root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid) || (root.child('rooms').child($roomId).child('meta').child('permanent').val() == true && auth.token.firebase.sign_in_provider != 'anonymous'))",
+          ".write": "auth != null && ((root.child('rooms').child($roomId).child('meta').child('permanent').val() != true && root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid) || (root.child('rooms').child($roomId).child('meta').child('permanent').val() == true && (root.child('rooms').child($roomId).child('players').child(auth.uid).exists() || (auth.token.firebase.sign_in_provider != 'anonymous' && root.child('roomJoinAttempts').child(auth.uid).child('code').val() == root.child('rooms').child($roomId).child('meta').child('tableCode').val() && root.child('roomJoinAttempts').child(auth.uid).child('attemptedAt').val() >= now - 30000))))",
           ".validate": "newData.hasChildren(['progress']) && newData.child('progress').isNumber() && newData.child('progress').val() >= 0"
         },
 
@@ -80,8 +96,8 @@
           ".read": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists()",
           "$pieceId": {
             ".read": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists()",
-            ".write": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists() && (newData.exists() || root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid || root.child('rooms').child($roomId).child('meta').child('permanent').val() == true) && (data.child('placed').val() != true || root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid || (root.child('rooms').child($roomId).child('meta').child('permanent').val() == true && !newData.exists())) && ((!data.exists() && (root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid || root.child('rooms').child($roomId).child('meta').child('permanent').val() == true)) || data.child('movingBy').val() == auth.uid || !data.child('movingBy').exists() || data.child('lockUntil').val() < now || newData.child('movingBy').val() == auth.uid || !newData.exists())",
-            ".validate": "newData.hasChildren(['x', 'y', 'placed', 'rotation', 'lockUntil', 'updatedAt']) && newData.child('x').isNumber() && newData.child('y').isNumber() && newData.child('placed').isBoolean() && newData.child('rotation').isNumber() && (newData.child('rotation').val() == 0 || newData.child('rotation').val() == 90 || newData.child('rotation').val() == 180 || newData.child('rotation').val() == 270) && newData.child('lockUntil').isNumber() && newData.child('updatedAt').isNumber() && (newData.child('placed').val() == true ? (newData.child('placedBy').val() == auth.uid && newData.child('rotation').val() == 0 && newData.child('x').val() >= root.child('rooms').child($roomId).child('pieceTargets').child($pieceId).child('x').val() - 2 && newData.child('x').val() <= root.child('rooms').child($roomId).child('pieceTargets').child($pieceId).child('x').val() + 2 && newData.child('y').val() >= root.child('rooms').child($roomId).child('pieceTargets').child($pieceId).child('y').val() - 2 && newData.child('y').val() <= root.child('rooms').child($roomId).child('pieceTargets').child($pieceId).child('y').val() + 2) : newData.child('placedBy').val() == null)"
+            ".write": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists() && (newData.exists() || root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid || root.child('rooms').child($roomId).child('meta').child('permanent').val() == true) && (data.child('placed').val() != true || root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid || (root.child('rooms').child($roomId).child('meta').child('permanent').val() == true && !newData.exists())) && ((!data.exists() && (root.child('rooms').child($roomId).child('meta').child('hostId').val() == auth.uid || root.child('rooms').child($roomId).child('meta').child('permanent').val() == true)) || data.child('movingBy').val() == auth.uid || !data.child('movingBy').exists() || data.child('lockUntil').val() < now || !newData.exists()) && ((newData.child('groupOffsetX').val() == data.child('groupOffsetX').val() && newData.child('groupOffsetY').val() == data.child('groupOffsetY').val() && (newData.child('groupCommitRevision').val() == data.child('groupCommitRevision').val() || (newData.child('group').exists() && newData.child('group').val() != $pieceId && root.child('rooms').child($roomId).child('pieces').child(newData.child('group').val()).child('movingBy').val() == auth.uid && root.child('rooms').child($roomId).child('pieces').child(newData.child('group').val()).child('lockUntil').val() >= now))) || (data.child('movingBy').val() == auth.uid && data.child('lockUntil').val() >= now && (!data.child('group').exists() || data.child('group').val() == null || data.child('group').val() == $pieceId)))",
+            ".validate": "newData.hasChildren(['x', 'y', 'placed', 'rotation', 'lockUntil', 'updatedAt']) && newData.child('x').isNumber() && newData.child('y').isNumber() && newData.child('placed').isBoolean() && newData.child('rotation').isNumber() && (newData.child('rotation').val() == 0 || newData.child('rotation').val() == 90 || newData.child('rotation').val() == 180 || newData.child('rotation').val() == 270) && newData.child('lockUntil').isNumber() && newData.child('lockUntil').val() <= now + 15000 && newData.child('updatedAt').isNumber() && (!newData.child('movingBy').exists() || newData.child('movingBy').val() == null || newData.child('movingBy').val() == auth.uid) && (!newData.child('groupOffsetX').exists() || (newData.child('groupOffsetX').isNumber() && newData.child('groupOffsetX').val() >= -1000000 && newData.child('groupOffsetX').val() <= 1000000)) && (!newData.child('groupOffsetY').exists() || (newData.child('groupOffsetY').isNumber() && newData.child('groupOffsetY').val() >= -1000000 && newData.child('groupOffsetY').val() <= 1000000)) && (!newData.child('groupRevision').exists() || (newData.child('groupRevision').isNumber() && newData.child('groupRevision').val() >= 0)) && (!newData.child('groupCommitRevision').exists() || (newData.child('groupCommitRevision').isNumber() && newData.child('groupCommitRevision').val() >= 0)) && (!newData.child('groupSize').exists() || (newData.child('groupSize').isNumber() && newData.child('groupSize').val() >= 1 && newData.child('groupSize').val() <= 5000)) && (newData.child('placed').val() == true ? (newData.child('placedBy').val() == auth.uid && newData.child('rotation').val() == 0 && newData.child('x').val() >= root.child('rooms').child($roomId).child('pieceTargets').child($pieceId).child('x').val() - 2 && newData.child('x').val() <= root.child('rooms').child($roomId).child('pieceTargets').child($pieceId).child('x').val() + 2 && newData.child('y').val() >= root.child('rooms').child($roomId).child('pieceTargets').child($pieceId).child('y').val() - 2 && newData.child('y').val() <= root.child('rooms').child($roomId).child('pieceTargets').child($pieceId).child('y').val() + 2) : newData.child('placedBy').val() == null)"
           }
         },
 
@@ -98,8 +114,16 @@
           ".read": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists()",
           "$messageId": {
             ".read": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists()",
-            ".write": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists() && !data.exists() && newData.child('uid').val() == auth.uid",
+            ".write": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists() && !data.exists() && newData.child('uid').val() == auth.uid && root.child('rooms').child($roomId).child('chatThrottle').child(auth.uid).child('messageId').val() == $messageId && root.child('rooms').child($roomId).child('chatThrottle').child(auth.uid).child('sentAt').val() == newData.child('createdAt').val() && newData.child('createdAt').val() >= now - 10000 && newData.child('createdAt').val() <= now",
             ".validate": "newData.hasChildren(['uid', 'displayName', 'text', 'createdAt']) && newData.child('displayName').isString() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 240 && newData.child('createdAt').isNumber()"
+          }
+        },
+
+        "chatThrottle": {
+          "$uid": {
+            ".read": "auth != null && auth.uid == $uid && root.child('rooms').child($roomId).child('players').child(auth.uid).exists()",
+            ".write": "auth != null && auth.uid == $uid && (!newData.exists() || (root.child('rooms').child($roomId).child('players').child(auth.uid).exists() && newData.hasChildren(['sentAt', 'messageId']) && newData.child('sentAt').isNumber() && newData.child('sentAt').val() <= now && newData.child('sentAt').val() >= now - 10000 && newData.child('messageId').isString() && newData.child('messageId').val().length > 0 && newData.child('messageId').val().length <= 128 && (!data.exists() || newData.child('sentAt').val() >= data.child('sentAt').val() + 1000)))",
+            ".validate": "newData.hasChildren(['sentAt', 'messageId']) && newData.child('sentAt').isNumber() && newData.child('messageId').isString()"
           }
         }
       }

@@ -1,0 +1,32 @@
+.app-error-screen {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  color: var(--text-primary);
+  background: var(--surface-page);
+}
+
+.app-error-card {
+  width: min(100%, 480px);
+  padding: clamp(24px, 6vw, 40px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: 0 18px 48px rgba(32, 61, 87, .12);
+  text-align: center;
+}
+
+.app-error-card h1 {
+  margin: 8px 0;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 6vw, 36px);
+}
+
+.app-error-card > p:not(.section-eyebrow) {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}

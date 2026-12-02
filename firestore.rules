@@ -14,6 +14,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'lastSeenAt', 'createdAt', 'audioPreferences'
+        ])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
         && request.resource.data.displayName.size() <= 48;
@@ -22,11 +25,27 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['displayName', 'email', 'photoURL', 'lastSeenAt', 'createdAt', 'audioPreferences']);
-      allow delete: if false;
+      allow delete: if signedIn() && request.auth.uid == userId;
 
       match /completions/{completionId} {
         allow read: if signedIn() && request.auth.uid == userId;
-        allow write: if false;
+        allow create: if signedIn() && request.auth.uid == userId
+          && completionId.matches('^[A-Za-z0-9_-]{1,150}$')
+          && request.resource.data.keys().hasOnly(['uid', 'levelId', 'pieceCount', 'piecesPlaced', 'totalTime', 'completedAt', 'playerCount', 'achievements'])
+          && request.resource.data.uid == userId
+          && request.resource.data.levelId is string
+          && request.resource.data.pieceCount is int
+          && request.resource.data.pieceCount >= 1 && request.resource.data.pieceCount <= 5000
+          && request.resource.data.piecesPlaced is int
+          && request.resource.data.piecesPlaced >= 0 && request.resource.data.piecesPlaced <= request.resource.data.pieceCount
+          && request.resource.data.totalTime is int
+          && request.resource.data.totalTime >= request.resource.data.pieceCount
+          && request.resource.data.completedAt is int
+          && request.resource.data.playerCount is int
+          && request.resource.data.playerCount >= 1 && request.resource.data.playerCount <= 8
+          && request.resource.data.achievements is list;
+        allow update: if false;
+        allow delete: if signedIn() && request.auth.uid == userId;
       }
     }
 
@@ -45,12 +64,12 @@ service cloud.firestore {
 
     match /completions/{completionId} {
       allow read: if signedIn() && request.auth.uid in resource.data.participants;
-      allow write: if false;
+      allow create, update, delete: if false;
     }
 
     match /achievements/{achievementId} {
       allow read: if signedIn();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if false;
     }
   }
 }
