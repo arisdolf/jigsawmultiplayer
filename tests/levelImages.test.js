@@ -44,35 +44,35 @@ describe('puzzle artwork', () => {
     expect(getDocs).not.toHaveBeenCalled()
   })
 
-  it('retains hosted custom levels and keeps old bucket-only records editable and hidden', async () => {
+  it('keeps remote levels outside the local catalog hidden', async () => {
     records(
       { id: 'extra', imageURL: 'https://puzzles.example/art.jpg', isActive: true },
       { id: 'legacy', imageURL: 'https://firebasestorage.googleapis.com/v0/b/old/o/art', isActive: true },
     )
     const levels = await getLevels()
-    expect(levels.find((level) => level.id === 'extra')).toMatchObject({ thumbnailURL: 'https://puzzles.example/art.jpg' })
-    expect(levels.find((level) => level.id === 'legacy')).toMatchObject({ imageURL: '', thumbnailURL: '', isActive: false })
+    expect(levels.some((level) => level.id === 'extra')).toBe(false)
+    expect(levels.some((level) => level.id === 'legacy')).toBe(false)
   })
 
-  it('shows published Studio edits while keeping legacy seed artwork bundled', async () => {
+  it('keeps catalog pictures and ignores remote puzzle additions and artwork edits', async () => {
     const [first] = getLocalLevels()
     records(
       { id: first.id, title: 'Edited scene', imageURL: 'https://puzzles.example/new.jpg', updatedAt: 123, isActive: false },
       { id: 'level-09', imageURL: 'https://images.unsplash.com/photo-old', updatedAt: { seconds: 123 }, isActive: true },
     )
     const levels = await getLevels()
-    expect(levels.find((level) => level.id === first.id)).toMatchObject({ title: 'Edited scene', imageURL: 'https://puzzles.example/new.jpg', isActive: false })
+    expect(levels.find((level) => level.id === first.id)).toMatchObject({ title: first.title, imageURL: first.imageURL, isActive: true })
     expect(levels.some((level) => level.id === 'level-09')).toBe(false)
   })
 
-  it('round trips bundled and custom artwork and Studio edits in demo mode', async () => {
+  it('keeps the catalog visible in demo mode when saving edits or custom puzzles', async () => {
     mode.remote = false
     const [first] = getLocalLevels()
     await saveLevel({ ...first, title: 'Edited scene' }, true)
     await saveLevel({ ...first, id: 'new-art', imageURL: '/pictures/new.jpg', thumbnailURL: '' }, true)
     const levels = await getLevels()
-    expect(levels.find((level) => level.id === first.id)).toMatchObject({ title: 'Edited scene', imageURL: first.imageURL, thumbnailURL: first.thumbnailURL })
-    expect(levels.find((level) => level.id === 'new-art')).toMatchObject({ imageURL: '/pictures/new.jpg', thumbnailURL: '/pictures/new.jpg' })
+    expect(levels.find((level) => level.id === first.id)).toMatchObject({ title: first.title, imageURL: first.imageURL, thumbnailURL: first.thumbnailURL })
+    expect(levels.some((level) => level.id === 'new-art')).toBe(false)
   })
 
   it('writes stable bundled source paths and leaves statistics to their writer', async () => {

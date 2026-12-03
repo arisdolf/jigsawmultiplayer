@@ -6,7 +6,7 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing'
 import { doc, deleteDoc, setDoc, updateDoc } from 'firebase/firestore'
-import { ref, remove, set } from 'firebase/database'
+import { ref, remove, serverTimestamp, set } from 'firebase/database'
 
 const projectId = 'demo-jigsawmult'
 const roomId = 'room-one'
@@ -20,8 +20,8 @@ before(async () => {
   ])
   testEnv = await initializeTestEnvironment({
     projectId,
-    database: { host: '127.0.0.1', port: 9100, rules: databaseRules },
-    firestore: { host: '127.0.0.1', port: 8180, rules: firestoreRules },
+    database: { host: '127.0.0.1', port: Number(process.env.FIREBASE_DATABASE_EMULATOR_HOST?.split(':').pop() || 9100), rules: databaseRules },
+    firestore: { host: '127.0.0.1', port: Number(process.env.FIRESTORE_EMULATOR_HOST?.split(':').pop() || 8180), rules: firestoreRules },
   })
 })
 
@@ -39,6 +39,24 @@ function databaseFor(uid, provider = 'password') {
     firebase: { sign_in_provider: provider },
   }).database()
 }
+
+test('invite races reserve eight seats and preserve the first finish', async () => {
+  const racers = Array.from({ length: 9 }, (_, index) => databaseFor(`racer-${index}`))
+  const path = 'races/ABCDEF'
+  await assertSucceeds(set(ref(racers[0], path), { hostId: 'racer-0', levelId: 'level-01', players: { seat1: 'racer-0' } }))
+  for (let index = 1; index < 8; index++) await assertSucceeds(set(ref(racers[index], `${path}/players/seat${index + 1}`), `racer-${index}`))
+  await assertFails(set(ref(racers[8], `${path}/players/seat9`), 'racer-8'))
+  for (let index = 0; index < 8; index++) await assertSucceeds(set(ref(racers[index], `${path}/ready/racer-${index}`), serverTimestamp()))
+  await assertFails(set(ref(racers[0], path + '/winner'), { uid: 'racer-0', at: serverTimestamp() }))
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const past = Date.now() - 10000
+    await set(ref(context.database(), path + '/ready'), Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`racer-${index}`, past])))
+  })
+  await assertSucceeds(set(ref(racers[0], path + '/winner'), { uid: 'racer-0', at: serverTimestamp() }))
+  await assertFails(set(ref(racers[1], path + '/winner'), { uid: 'racer-1', at: serverTimestamp() }))
+  await assertSucceeds(set(ref(racers[1], path + '/finished/racer-1'), serverTimestamp()))
+  await assertFails(set(ref(racers[8], path + '/finished/racer-8'), serverTimestamp()))
+})
 
 function firestoreFor(uid, claims = {}) {
   return testEnv.authenticatedContext(uid, claims).firestore()

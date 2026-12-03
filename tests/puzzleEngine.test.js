@@ -22,6 +22,13 @@ function translate(segment, offsetX) {
 }
 
 describe('puzzle engine', () => {
+  test('gives both racers identical starting positions, rotations and stacking', async () => {
+    const settings = { pieceCount: 25, seed: 'level-01', layoutSeed: 'RACERS', shuffleRotation: true }
+    const first = await generatePuzzlePieces(settings)
+    expect(await generatePuzzlePieces(settings)).toEqual(first)
+    expect((await generatePuzzlePieces({ ...settings, layoutSeed: 'SECOND' })).pieces).not.toEqual(first.pieces)
+  })
+
   test('creates matching inverse curves for neighboring pieces', async () => {
     const { grid, pieces } = await generatePuzzlePieces({ pieceCount: 2, boardWidth: 200, seed: 'interlock' })
     const left = pieces.find((piece) => piece.row === 0 && piece.column === 0)

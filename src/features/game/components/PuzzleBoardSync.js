@@ -90,13 +90,14 @@ export function usePuzzleBoardSync(runtime, renderer) {
               if (workerRef.current === worker) workerRef.current = null
               reject(error)
             }
-            worker.postMessage({ pieceCount: level.pieceCount, imageAspect, seed: level.id, shuffleRotation: Boolean(level.allowRotation) })
+            worker.postMessage({ pieceCount: level.pieceCount, imageAspect, seed: level.id, layoutSeed: level.layoutSeed, shuffleRotation: Boolean(level.allowRotation) })
           })
         } else {
           generated = await generatePuzzlePieces({
             pieceCount: level.pieceCount,
             imageAspect,
             seed: level.id,
+            layoutSeed: level.layoutSeed,
             shuffleRotation: Boolean(level.allowRotation),
             onProgress: (progress) => !cancelled && setGeneration((current) => ({ ...current, progress })),
           })
@@ -195,7 +196,7 @@ export function usePuzzleBoardSync(runtime, renderer) {
       workerRef.current = null
     }
   }, [
-    level.id, level.imageURL, level.imageRotation, level.pieceCount, level.allowRotation,
+    level.id, level.layoutSeed, level.imageURL, level.imageRotation, level.pieceCount, level.allowRotation,
     resetToken, isHost, prepare, roomPiecesRef, onGenerated, onReadyChange,
     applyAllGroupOffsets, boardImageRef, buildSprite, canvasBudgetRef, drawRef, fittedRef,
     flashingRef, gridRef, indexRef, markDirty, pathCacheRef, piecesRef, placedLayerRef,

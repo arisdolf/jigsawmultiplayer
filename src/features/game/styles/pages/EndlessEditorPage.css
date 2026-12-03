@@ -1,0 +1,26 @@
+.endless-editor { display: grid; gap: 1.25rem; padding-block: 2rem; }
+.endless-editor h1 { font: 500 clamp(2rem, 5vw, 3.5rem)/1.15 var(--font-serif); }
+.endless-editor h2 { font-family: var(--font-serif); }
+.endless-editor p { color: var(--text-secondary); }
+.endless-editor-picture { display: grid; gap: .5rem; max-width: 34rem; }
+.endless-editor select, .endless-editor input { width: 100%; padding: .65rem; color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: .5rem; font: inherit; }
+.endless-editor-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(17rem, 1fr); gap: 1.5rem; align-items: start; }
+.endless-editor-canvas { position: relative; width: 100%; user-select: none; cursor: crosshair; overflow: hidden; }
+.endless-editor-canvas > img { display: block; width: 100%; height: auto; pointer-events: none; }
+.endless-editor-region { position: absolute; border: 2px solid #fff; background: #0003; box-sizing: border-box; pointer-events: none; }
+.endless-editor-region.is-active { border: 3px solid #f2b544; background: #f2b54422; }
+.endless-editor-region b { display: inline-block; background: #222; color: white; padding: .1rem .35rem; font-size: .8rem; vertical-align: top; }
+.endless-editor-stages ol { display: grid; gap: .5rem; padding: 0; list-style: none; max-height: 24rem; overflow-y: auto; }
+.endless-editor-stages li { padding: .65rem; background: var(--surface-card); border: 1px solid var(--border-default); border-radius: .6rem; }
+.endless-editor-stages li.is-active { border-color: var(--text-primary); }
+.endless-editor-stages button { font: inherit; color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: .4rem; padding: .5rem .65rem; cursor: pointer; }
+.endless-editor button:disabled { opacity: .5; cursor: default; }
+.endless-editor-stage-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.endless-editor fieldset { min-width: 0; border: 1px solid var(--border-default); border-radius: .6rem; padding: 1rem; }
+.endless-editor-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.endless-editor-fields label { display: grid; gap: .3rem; }
+.endless-editor-preview { margin: 1rem 0 0; text-align: center; }
+.endless-editor-preview svg { display: block; width: 100%; max-height: 16rem; background: var(--surface-card); }
+.endless-editor-preview figcaption { margin-top: .4rem; font-size: .85rem; color: var(--text-muted); }
+.endless-editor .endless-editor-error { color: var(--text-primary); border-left: 3px solid #cc513c; padding: .75rem; background: var(--surface-card); }
+@media (max-width: 760px) { .endless-editor-columns { grid-template-columns: 1fr; } }

@@ -1,0 +1,46 @@
+.race-page {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+.race-header, .race-code, .race-actions {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+.race-header { justify-content: space-between; }
+.race-progress-list { display:grid; width:min(100%,34rem); gap:.85rem; }
+.race-progress-row { display:grid; gap:.4rem; }
+.race-progress-row > div { display:flex; justify-content:space-between; gap:.75rem; }
+.race-progress-row progress { width:100%; height:.75rem; accent-color:var(--color-coral-600); }
+.race-glass-puzzle { display:grid; width:min(100%,22rem); gap:2px; padding:8px; border-radius:12px; background:linear-gradient(135deg,rgba(212,232,246,.28),rgba(133,169,196,.12)); backdrop-filter:blur(12px); }
+.race-glass-puzzle i { aspect-ratio:1; border-radius:5px; background:rgba(226,242,255,.055); }
+.race-glass-puzzle i.is-placed { background:linear-gradient(145deg,rgba(232,249,255,.78),rgba(143,202,231,.35)); box-shadow:inset 0 1px 2px rgba(255,255,255,.8),0 1px 5px rgba(131,195,226,.38); backdrop-filter:blur(5px); }
+.race-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+.race-panel {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--border-default);
+  border-radius: 1rem;
+  background: var(--surface-card);
+}
+.race-panel label { display: grid; width: 100%; gap: .4rem; }
+.race-panel select, .race-panel input {
+  width: 100%;
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid var(--border-default);
+  border-radius: .5rem;
+  background: var(--surface-control);
+  color: var(--text-primary);
+  font: inherit;
+}
+.race-code strong { letter-spacing: .12em; user-select: all; }

@@ -15,6 +15,7 @@ export default function HomePage({
   authLoading = false,
   onPlay,
   onJoinRoom,
+  onModes,
   onTogether,
   onBrowse,
   onRetry,
@@ -51,6 +52,7 @@ export default function HomePage({
             </button>
           </div>
           <button type="button" className="browse-link" onClick={onBrowse}>Browse all {levels.length} puzzles <MoveRight size={15} /></button>
+          <button type="button" className="browse-link" onClick={onModes}>Explore game modes <MoveRight size={15} /></button>
           <div className="hero-small-note"><span className="live-dot" /> A seat is always open</div>
         </div>
 

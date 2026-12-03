@@ -36,6 +36,15 @@ const JoinRoom = lazy(() => import('../features/rooms/pages/JoinRoom'))
 const AdminPage = lazy(() => import('../features/levels/pages/AdminPage'))
 const ProfilePage = lazy(() => import('../features/profile/pages/ProfilePage'))
 const TogetherPage = lazy(() => import('../features/rooms/pages/TogetherPage'))
+const RacePage = lazy(() => import('../features/rooms/pages/RacePage'))
+const ModesPage = lazy(() => import('../features/rooms/pages/ModesPage'))
+const CirclePage = lazy(() => import('../features/game/pages/CirclePage'))
+const TimeRushPage = lazy(() => import('../features/game/pages/TimeRushPage'))
+const MemoryPage = lazy(() => import('../features/game/pages/MemoryPage'))
+const EndlessPage = lazy(() => import('../features/game/pages/EndlessPage'))
+const EndlessEditorPage = lazy(() => import('../features/game/pages/EndlessEditorPage'))
+const ChaosPage = lazy(() => import('../features/game/pages/ChaosPage'))
+const WorldBuilderPage = lazy(() => import('../features/game/pages/WorldBuilderPage'))
 
 function CanonicalRoute() {
   const location = useLocation()
@@ -504,13 +513,22 @@ function AppShell() {
     await refreshLevels()
   }
   const libraryLoading = levelsLoading || (Boolean(auth.user) && completionsLoading)
-  const homePage = <HomePage levels={levels} loading={libraryLoading} error={levelsError} authLoading={auth.loading} recentLevels={recentLevels} recentLevelCount={recentIds.length} onPlay={playLevel} onTogether={() => navigate('together')} onJoinRoom={() => navigate('join')} onBrowse={() => setScreen('levels')} onRetry={refreshLevels} />
+  const homePage = <HomePage levels={levels} loading={libraryLoading} error={levelsError} authLoading={auth.loading} recentLevels={recentLevels} recentLevelCount={recentIds.length} onPlay={playLevel} onTogether={() => navigate('together')} onModes={() => navigate('modes')} onJoinRoom={() => navigate('join')} onBrowse={() => setScreen('levels')} onRetry={refreshLevels} />
   const levelsPage = <LevelsPage  levels={levels} loading={libraryLoading} error={levelsError} completions={soloCompletions} onPlay={playLevel} onRetry={refreshLevels} onBack={() => setScreen('home')} interactionDisabled={auth.loading} />
   const pages = {
     home: homePage,
     levels: levelsPage,
     game: <GamePage shared={inShared} roomControl={roomControl} level={selectedLevel} user={auth.user} audio={audio} onLeave={leaveRoom} onReturnFromGame={() => setScreen(inShared ? 'together' : 'levels')} onShare={shareRoom} onNextLevel={nextLevel} onCompletionSaved={refreshCompletions} />,
     join: <JoinRoom onJoin={joinRoomFromHome} onCreate={createRoom} busy={auth.loading || joiningRoom} />,
+    race: <RacePage user={auth.user} levels={levels} onBack={() => navigate('home')} onSignIn={() => requestAccount('Sign in to race a friend.')} />,
+    modes: <ModesPage onBack={() => navigate('home')} onRace={() => navigate('race')} onCircle={() => navigate('circle')} onTimeRush={() => navigate('timeRush')} onMemory={() => navigate('memory')} onEndless={() => navigate('endless')} onChaos={() => navigate('chaos')} onWorldBuilder={() => navigate('worldBuilder')} />,
+    worldBuilder: <WorldBuilderPage levels={levels} completions={soloCompletions} onBack={() => navigate('modes')} onPlay={playLevel} />,
+    chaos: <ChaosPage levels={levels} user={auth.user} onBack={() => navigate('modes')} />,
+    endless: <EndlessPage levels={levels} user={auth.user} isAdmin={auth.isAdmin} onBack={() => navigate('modes')} onEdit={() => navigate('endlessEditor')} />,
+    endlessEditor: <EndlessEditorPage levels={levels} user={auth.user} isAdmin={auth.isAdmin} onBack={() => navigate('endless')} />,
+    memory: <MemoryPage levels={levels} user={auth.user} onBack={() => navigate('modes')} />,
+    timeRush: <TimeRushPage levels={levels} user={auth.user} onBack={() => navigate('modes')} />,
+    circle: <CirclePage levels={levels} onBack={() => navigate('modes')} />,
     together: <TogetherPage
       roomControl={roomControl}
       levels={levelRecords}
@@ -557,6 +575,15 @@ export default function App() {
           <Route path="levels" element={<AppRoutePage screen="levels" />} />
           <Route path="game" element={<AppRoutePage screen="game" />} />
           <Route path="together" element={<AppRoutePage screen="together" />} />
+          <Route path="race" element={<AppRoutePage screen="race" />} />
+          <Route path="modes" element={<AppRoutePage screen="modes" />} />
+          <Route path="circle" element={<AppRoutePage screen="circle" />} />
+          <Route path="time-rush" element={<AppRoutePage screen="timeRush" />} />
+          <Route path="memory" element={<AppRoutePage screen="memory" />} />
+          <Route path="endless" element={<AppRoutePage screen="endless" />} />
+          <Route path="endless/editor" element={<AppRoutePage screen="endlessEditor" />} />
+          <Route path="chaos" element={<AppRoutePage screen="chaos" />} />
+          <Route path="world-builder" element={<AppRoutePage screen="worldBuilder" />} />
           <Route path="join" element={<AppRoutePage screen="join" />} />
           <Route path="admin" element={<AppRoutePage screen="admin" />} />
           <Route path="profile" element={<AppRoutePage screen="profile" />} />

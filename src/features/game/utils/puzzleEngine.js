@@ -153,9 +153,9 @@ function scatterSlots(grid, band, step, jitter) {
   return slots
 }
 
-function shuffle(list) {
+function shuffle(list, random) {
   for (let index = list.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(Math.random() * (index + 1))
+    const swap = Math.floor(random() * (index + 1))
     ;[list[index], list[swap]] = [list[swap], list[index]]
   }
   return list
@@ -167,6 +167,7 @@ export async function generatePuzzlePieces({
   boardWidth = 1800,
   seed = '',
   shuffleRotation = false,
+  layoutSeed,
   onProgress = () => {},
   signal,
 }) {
@@ -200,8 +201,10 @@ export async function generatePuzzlePieces({
   }
   grid.bounds = { x: -band, y: -band, width: grid.width + band * 2, height: grid.height + band * 2 }
 
-  shuffle(slots)
-  const stacking = shuffle(Array.from({ length: count }, (_, index) => index))
+  let draw = 0
+  const random = layoutSeed == null ? Math.random : () => hash32(`${layoutSeed}|${draw++}`) / 0x100000000
+  shuffle(slots, random)
+  const stacking = shuffle(Array.from({ length: count }, (_, index) => index), random)
   const pieces = new Array(count)
   const batchSize = count > 1000 ? 180 : 500
 
@@ -220,10 +223,10 @@ export async function generatePuzzlePieces({
       height: cellSize,
       targetX: column * cellSize,
       targetY: row * cellSize,
-      x: slot.x + (Math.random() * 2 - 1) * jitter,
-      y: slot.y + (Math.random() * 2 - 1) * jitter,
+      x: slot.x + (random() * 2 - 1) * jitter,
+      y: slot.y + (random() * 2 - 1) * jitter,
       placed: false,
-      rotation: shuffleRotation ? [0, 90, 180, 270][Math.floor(Math.random() * 4)] : 0,
+      rotation: shuffleRotation ? [0, 90, 180, 270][Math.floor(random() * 4)] : 0,
       movingBy: null,
       lockUntil: 0,
       style: 0,

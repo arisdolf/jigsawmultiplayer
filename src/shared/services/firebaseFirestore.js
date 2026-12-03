@@ -6,10 +6,11 @@ export function loadFirestore() {
   if (!app) return Promise.resolve(null)
   if (!firestorePromise) {
     firestorePromise = import('firebase/firestore')
-      .then(({ collection, deleteDoc, doc, getDocs, getFirestore, orderBy, query, serverTimestamp, setDoc }) => ({
+      .then(({ collection, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, serverTimestamp, setDoc }) => ({
         collection,
         deleteDoc,
         doc,
+        getDoc,
         getDocs,
         orderBy,
         query,

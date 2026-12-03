@@ -6,11 +6,13 @@ import '../styles/components/TopBar.mobile.css'
 const links = [
   { id: 'home', label: 'Home', icon: Sparkles },
   { id: 'levels', label: 'Puzzle library', icon: Puzzle },
+  { id: 'modes', label: 'Modes', icon: Sparkles },
     { id: 'together', label: 'Together', icon: Heart },
 ]
 const mobileLinks = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'levels', label: 'Play', icon: Puzzle },
+  { id: 'modes', label: 'Modes', icon: Sparkles },
   { id: 'together', label: 'Together', icon: UsersRound },
   { id: 'profile', label: 'Profile', icon: UserRound },
 ]

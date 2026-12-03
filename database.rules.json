@@ -2,6 +2,50 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "races": {
+      "$code": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && $code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && !data.exists() && newData.child('hostId').val() == auth.uid && newData.child('levelId').isString() && newData.child('players').child('seat1').val() == auth.uid && !newData.child('ready').exists() && !newData.child('finished').exists() && !newData.child('winner').exists()",
+        "hostId": {
+          ".validate": "newData.isString()"
+        },
+        "levelId": {
+          ".validate": "newData.val().matches(/^[a-zA-Z0-9_-]{1,80}$/)"
+        },
+        "players": {
+          "$seat": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && $seat.matches(/^seat[2-8]$/) && root.child('races').child($code).child('hostId').exists() && !data.exists() && newData.val() == auth.uid && !(root.child('races').child($code).child('players').child('seat1').val() == auth.uid || root.child('races').child($code).child('players').child('seat2').val() == auth.uid || root.child('races').child($code).child('players').child('seat3').val() == auth.uid || root.child('races').child($code).child('players').child('seat4').val() == auth.uid || root.child('races').child($code).child('players').child('seat5').val() == auth.uid || root.child('races').child($code).child('players').child('seat6').val() == auth.uid || root.child('races').child($code).child('players').child('seat7').val() == auth.uid || root.child('races').child($code).child('players').child('seat8').val() == auth.uid)",
+            ".validate": "newData.isString()"
+          }
+        },
+        "ready": {
+          "$uid": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (root.child('races').child($code).child('players').child('seat1').val() == auth.uid || root.child('races').child($code).child('players').child('seat2').val() == auth.uid || root.child('races').child($code).child('players').child('seat3').val() == auth.uid || root.child('races').child($code).child('players').child('seat4').val() == auth.uid || root.child('races').child($code).child('players').child('seat5').val() == auth.uid || root.child('races').child($code).child('players').child('seat6').val() == auth.uid || root.child('races').child($code).child('players').child('seat7').val() == auth.uid || root.child('races').child($code).child('players').child('seat8').val() == auth.uid) && $uid == auth.uid && !data.exists() && newData.val() == now"
+          }
+        },
+        "progress": { "$uid": { ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (root.child('races').child($code).child('players').child('seat1').val() == auth.uid || root.child('races').child($code).child('players').child('seat2').val() == auth.uid || root.child('races').child($code).child('players').child('seat3').val() == auth.uid || root.child('races').child($code).child('players').child('seat4').val() == auth.uid || root.child('races').child($code).child('players').child('seat5').val() == auth.uid || root.child('races').child($code).child('players').child('seat6').val() == auth.uid || root.child('races').child($code).child('players').child('seat7').val() == auth.uid || root.child('races').child($code).child('players').child('seat8').val() == auth.uid) && $uid == auth.uid", ".validate": "newData.hasChildren(['placed', 'total', 'updatedAt']) && newData.child('placed').isNumber() && newData.child('total').isNumber() && newData.child('placed').val() <= newData.child('total').val() && newData.child('updatedAt').isNumber()" } },
+        "winner": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (root.child('races').child($code).child('players').child('seat1').val() == auth.uid || root.child('races').child($code).child('players').child('seat2').val() == auth.uid || root.child('races').child($code).child('players').child('seat3').val() == auth.uid || root.child('races').child($code).child('players').child('seat4').val() == auth.uid || root.child('races').child($code).child('players').child('seat5').val() == auth.uid || root.child('races').child($code).child('players').child('seat6').val() == auth.uid || root.child('races').child($code).child('players').child('seat7').val() == auth.uid || root.child('races').child($code).child('players').child('seat8').val() == auth.uid) && root.child('races').child($code).child('ready').child(auth.uid).isNumber() && root.child('races').child($code).child('ready').child(auth.uid).val() + 3000 <= now && !data.exists() && newData.child('uid').val() == auth.uid && newData.child('at').val() == now",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "finished": {
+          "$uid": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (root.child('races').child($code).child('players').child('seat1').val() == auth.uid || root.child('races').child($code).child('players').child('seat2').val() == auth.uid || root.child('races').child($code).child('players').child('seat3').val() == auth.uid || root.child('races').child($code).child('players').child('seat4').val() == auth.uid || root.child('races').child($code).child('players').child('seat5').val() == auth.uid || root.child('races').child($code).child('players').child('seat6').val() == auth.uid || root.child('races').child($code).child('players').child('seat7').val() == auth.uid || root.child('races').child($code).child('players').child('seat8').val() == auth.uid) && root.child('races').child($code).child('winner').exists() && $uid == auth.uid && root.child('races').child($code).child('winner/uid').val() != auth.uid && !data.exists() && newData.val() == now"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
 
     "tableCodes": {
       "$code": {

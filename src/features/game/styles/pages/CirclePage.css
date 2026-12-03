@@ -1,0 +1,14 @@
+.circle-page { display: grid; gap: 1rem; padding-block: 2rem; }
+.circle-page h1 { font-family: var(--font-serif); font-size: clamp(2rem, 5vw, 3.5rem); }
+.circle-page > label { display: grid; gap: .5rem; max-width: 34rem; }
+.circle-page select { padding: .75rem; font: inherit; color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: .6rem; }
+.circle-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.circle-controls label { display: flex; gap: .5rem; align-items: center; }
+.circle-workspace { width: 100%; max-width: 850px; justify-self: center; background: var(--surface-card); border-radius: 1rem; }
+.circle-target { fill: var(--surface-page); stroke: var(--text-muted); stroke-width: 2; }
+.circle-piece { cursor: grab; touch-action: none; }
+.circle-piece:active { cursor: grabbing; }
+.circle-piece.placed { cursor: default; }
+.circle-piece-edge { fill: transparent; stroke: var(--text-primary); stroke-width: 1; pointer-events: all; }
+.circle-piece:focus-visible .circle-piece-edge { stroke: var(--coral); stroke-width: 4; }
+.circle-instructions { color: var(--text-muted); font-size: .9rem; }

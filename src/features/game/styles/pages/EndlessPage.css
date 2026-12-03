@@ -1,0 +1,12 @@
+.endless-page { display: grid; gap: 1.25rem; padding-block: 2rem; }
+.endless-page h1 { font: 500 clamp(2rem, 5vw, 3.5rem)/1.15 var(--font-serif); }
+.endless-setup, .endless-setup label { display: grid; gap: .8rem; }
+.endless-setup { justify-items: start; }
+.endless-setup label { width: min(100%, 34rem); }
+.endless-setup select { width: 100%; padding: .75rem; font: inherit; color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: .6rem; }
+.endless-status, .endless-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.endless-status { justify-content: space-between; padding: 1rem; border-radius: 1rem; background: var(--surface-card); }
+.endless-status h2 { font-family: var(--font-serif); }
+.endless-overview { display: grid; justify-items: center; gap: .5rem; margin: 0; }
+.endless-overview img { display: block; max-width: 100%; max-height: 240px; border-radius: .5rem; object-fit: contain; }
+.endless-overview figcaption { color: var(--text-muted); font-size: .85rem; text-align: center; }

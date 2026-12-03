@@ -1,0 +1,15 @@
+.memory-page { display: grid; gap: 1rem; padding-block: 2rem; }
+.memory-page h1 { font: 500 clamp(2rem, 5vw, 3.5rem)/1.15 var(--font-serif); }
+.memory-setup, .memory-setup label { display: grid; gap: .8rem; }
+.memory-setup { justify-items: start; }
+.memory-setup label { width: min(100%, 34rem); }
+.memory-setup select { width: 100%; padding: .75rem; font: inherit; color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: .6rem; }
+.memory-status, .memory-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.memory-status { padding: 1rem; border-radius: 1rem; background: var(--surface-card); }
+.memory-status h2 { font-family: var(--font-serif); }
+.memory-clock { font-size: clamp(2rem, 5vw, 3rem); font-variant-numeric: tabular-nums; }
+.memory-reference-slot { min-height: 200px; display: grid; place-items: center; }
+.memory-reference { margin: 0; width: 180px; height: 200px; text-align: center; }
+.memory-reference img { display: block; width: 180px; height: 180px; object-fit: contain; }
+.memory-reference figcaption { font-size: .85rem; color: var(--text-muted); }
+.memory-actions { justify-content: flex-start; }

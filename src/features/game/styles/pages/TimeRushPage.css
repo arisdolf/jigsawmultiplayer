@@ -1,0 +1,11 @@
+.time-rush-page { display: grid; gap: 1.25rem; padding-block: 2rem; }
+.time-rush-page h1 { font: 500 clamp(2rem, 5vw, 3.5rem)/1.15 var(--font-serif); }
+.time-rush-setup { display: grid; justify-items: start; gap: 1rem; }
+.time-rush-setup label { display: grid; gap: .5rem; width: min(100%, 34rem); }
+.time-rush-setup select { width: 100%; padding: .75rem; font: inherit; background: var(--surface-card); color: var(--text-primary); border: 1px solid var(--border-default); border-radius: .6rem; }
+.time-rush-status, .time-rush-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.time-rush-status { padding: 1rem; border-radius: 1rem; background: var(--surface-card); }
+.time-rush-status h2 { font-family: var(--font-serif); }
+.time-rush-clock { font-size: clamp(2rem, 5vw, 3rem); font-variant-numeric: tabular-nums; }
+.time-rush-status.is-urgent .time-rush-clock { color: var(--color-coral-600); }
+.time-rush-actions { justify-content: flex-start; }

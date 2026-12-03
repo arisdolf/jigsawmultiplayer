@@ -1,0 +1,309 @@
+/* Shared finish for the new game modes. Colors follow the app theme tokens. */
+body .modes-page,
+body .race-page,
+body .circle-page,
+body .time-rush-page,
+body .memory-page,
+body .endless-page,
+body .endless-editor,
+body .chaos-page,
+body .world-page {
+  --mode-shadow: 0 18px 48px rgba(32, 61, 87, .08);
+  --mode-shadow-hover: 0 24px 54px rgba(32, 61, 87, .14);
+  color: var(--text-primary);
+  padding-top: clamp(1.25rem, 4vw, 3rem);
+  padding-bottom: clamp(2.5rem, 7vw, 5rem);
+}
+
+body .modes-page > header,
+body .race-page > header,
+body .circle-page > header,
+body .time-rush-page > header,
+body .memory-page > header,
+body .endless-page > header,
+body .endless-editor > header,
+body .chaos-page > header,
+body .world-header {
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  max-width: 48rem;
+}
+
+body .modes-page > header h1,
+body .race-page h1,
+body .circle-page h1,
+body .time-rush-page h1,
+body .memory-page h1,
+body .endless-page h1,
+body .endless-editor h1,
+body .chaos-page h1,
+body .world-header h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font: 500 clamp(2.25rem, 6vw, 4rem)/1.02 var(--font-serif);
+  letter-spacing: -.035em;
+}
+
+body .modes-page > header > p:last-child,
+body .race-page > p,
+body .circle-page > header > p:last-child,
+body .time-rush-page > header > p:last-child,
+body .memory-page > header > p:last-child,
+body .endless-page > header > p:last-child,
+body .endless-editor > header > p:last-child,
+body .chaos-page > header > p:last-child,
+body .world-header > p:not(.section-eyebrow) {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--text-secondary);
+  font-size: clamp(.98rem, 1.5vw, 1.08rem);
+  line-height: 1.65;
+}
+
+body .modes-page .modes-back,
+body .race-page .text-action,
+body .circle-page header .text-action,
+body .time-rush-page header .text-action,
+body .memory-page header .text-action,
+body .endless-page header .text-action,
+body .endless-editor header .text-action,
+body .chaos-page header .text-action,
+body .world-header > button {
+  min-height: 44px;
+  padding-inline: .8rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-card) 74%, transparent);
+  transition: background .18s ease, transform .18s ease;
+}
+
+body .modes-page .modes-back:hover,
+body .race-page .text-action:hover,
+body .circle-page header .text-action:hover,
+body .time-rush-page header .text-action:hover,
+body .memory-page header .text-action:hover,
+body .endless-page header .text-action:hover,
+body .endless-editor header .text-action:hover,
+body .chaos-page header .text-action:hover,
+body .world-header > button:hover {
+  background: var(--surface-raised);
+  transform: translateY(-1px);
+}
+
+body .modes-grid { gap: clamp(.85rem, 2vw, 1.25rem); }
+body .mode-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 19rem;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 1.8rem);
+  border: 1px solid color-mix(in srgb, var(--border-default) 82%, transparent);
+  border-radius: 1.35rem;
+  background: linear-gradient(155deg, var(--surface-raised), var(--surface-card) 72%);
+  box-shadow: var(--mode-shadow);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  grid-template-rows: 5rem auto 1fr auto;
+}
+body .mode-card-heading {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  column-gap: .9rem;
+}
+body .mode-card-heading .mode-icon { grid-column: 1; grid-row: 1 / 3; }
+body .mode-card-heading .section-eyebrow { grid-column: 2; grid-row: 1; align-self: end; }
+body .mode-card-heading h2 {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  min-width: 0;
+  line-height: 1.1;
+}
+body .mode-card::after {
+  position: absolute;
+  right: -3.5rem;
+  bottom: -5rem;
+  width: 10rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-blue-600) 8%, transparent);
+  content: "";
+  pointer-events: none;
+}
+body .mode-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-blue-600) 30%, var(--border-default));
+  box-shadow: var(--mode-shadow-hover);
+}
+body .mode-card h2 { color: var(--text-primary); font: 500 1.45rem/1.2 var(--font-serif); letter-spacing: -.015em; }
+body .mode-card > .mode-card-copy { align-self: start; margin: 0; color: var(--text-secondary); line-height: 1.6; }
+body .mode-card .section-eyebrow { margin: 0; color: var(--text-secondary); font-size: .7rem; letter-spacing: .1em; }
+body .mode-icon { width: 3.2rem; height: 3.2rem; border: 1px solid color-mix(in srgb, var(--coral) 15%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--coral) 12%, var(--surface-card)); }
+body .mode-card .button { z-index: 1; width: 100%; min-height: 46px; margin-top: auto; }
+
+body .race-options { gap: 1.15rem; }
+body .race-panel,
+body .time-rush-status,
+body .memory-status,
+body .endless-status,
+body .chaos-status,
+body .world-stop-content,
+body .world-finale {
+  border: 1px solid var(--border-default);
+  border-radius: 1.3rem;
+  background: linear-gradient(150deg, var(--surface-raised), var(--surface-card));
+  box-shadow: var(--mode-shadow);
+}
+body .race-panel { width: 100%; gap: 1rem; padding: clamp(1.1rem, 3vw, 1.6rem); }
+body .race-panel h2,
+body .time-rush-status h2,
+body .memory-status h2,
+body .endless-status h2 { margin: 0; color: var(--text-primary); font: 500 1.45rem/1.2 var(--font-serif); }
+body .race-panel > p,
+body .time-rush-status p,
+body .memory-status p,
+body .chaos-status p { margin: .25rem 0 0; color: var(--text-secondary); line-height: 1.55; }
+body .race-panel label,
+body .race-panel label > select,
+body .race-panel label > input { gap: .55rem; }
+body .race-panel label { color: var(--text-primary); font-weight: 600; }
+body .race-panel select,
+body .race-panel input,
+body .circle-page select,
+body .time-rush-setup select,
+body .memory-setup select,
+body .endless-setup select,
+body .chaos-setup select,
+body .endless-editor select,
+body .endless-editor input {
+  min-height: 46px;
+  padding: .7rem .9rem;
+  border: 1px solid var(--border-default);
+  border-radius: .85rem;
+  background: var(--surface-control);
+  color: var(--text-primary);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+body .race-panel select:focus-visible,
+body .race-panel input:focus-visible,
+body .circle-page select:focus-visible,
+body .time-rush-setup select:focus-visible,
+body .memory-setup select:focus-visible,
+body .endless-setup select:focus-visible,
+body .chaos-setup select:focus-visible,
+body .endless-editor select:focus-visible,
+body .endless-editor input:focus-visible {
+  border-color: var(--color-blue-600);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue-600) 18%, transparent);
+  outline: 0;
+}
+body .race-code { gap: .65rem; color: var(--text-secondary); }
+body .race-code strong { display: inline-grid; min-width: 7.5rem; min-height: 2.75rem; place-items: center; padding-inline: .75rem; border: 1px dashed var(--border-default); border-radius: .8rem; background: var(--surface-soft); color: var(--text-primary); font: 700 1.15rem/1 ui-monospace, monospace; letter-spacing: .18em; }
+body .race-progress-list { width: min(100%, 42rem); gap: 1rem; }
+body .race-progress-row { gap: .55rem; padding: .8rem 1rem; border: 1px solid var(--border-default); border-radius: 1rem; background: var(--surface-card); }
+body .race-progress-row progress,
+body .world-progress progress { height: .65rem; border: 0; border-radius: 999px; overflow: hidden; accent-color: var(--color-sage-500); }
+body progress::-webkit-progress-bar { border-radius: 999px; background: var(--surface-soft); }
+body progress::-webkit-progress-value { border-radius: 999px; background: var(--color-sage-500); }
+body .race-glass-puzzle { width: min(100%, 30rem); gap: 3px; padding: 10px; border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent); border-radius: 1rem; background: linear-gradient(145deg, color-mix(in srgb, var(--surface-raised) 70%, transparent), color-mix(in srgb, var(--surface-soft) 60%, transparent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+body .race-glass-puzzle i { border-radius: 6px; background: color-mix(in srgb, var(--text-secondary) 12%, transparent); }
+body .race-glass-puzzle i.is-placed { background: linear-gradient(145deg, color-mix(in srgb, var(--surface-raised) 92%, transparent), color-mix(in srgb, var(--color-blue-600) 35%, transparent)); box-shadow: inset 0 1px 2px rgba(255,255,255,.72), 0 1px 5px color-mix(in srgb, var(--color-blue-600) 28%, transparent); }
+
+body .circle-controls,
+body .time-rush-actions,
+body .memory-actions,
+body .endless-actions,
+body .chaos-status > div { gap: .7rem; }
+body .circle-controls { padding: .8rem 1rem; border: 1px solid var(--border-default); border-radius: 1rem; background: var(--surface-card); }
+body .circle-controls label { min-height: 44px; color: var(--text-secondary); font-weight: 600; }
+body .circle-workspace { overflow: hidden; max-width: 780px; border: 1px solid var(--border-default); box-shadow: var(--mode-shadow); }
+body .circle-target { stroke: var(--border-default); }
+body .circle-piece { transition: filter .15s ease; }
+body .circle-piece:hover { filter: drop-shadow(0 4px 8px rgba(32,61,87,.22)); }
+body .circle-instructions { max-width: 52rem; padding: .85rem 1rem; border-left: 3px solid var(--color-blue-600); border-radius: 0 .85rem .85rem 0; background: var(--surface-card); color: var(--text-secondary); line-height: 1.55; }
+
+body .time-rush-setup,
+body .memory-setup,
+body .endless-setup,
+body .chaos-setup { width: min(100%, 48rem); gap: 1rem; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid var(--border-default); border-radius: 1.3rem; background: linear-gradient(150deg, var(--surface-raised), var(--surface-card)); box-shadow: var(--mode-shadow); }
+body .time-rush-setup label,
+body .memory-setup label,
+body .endless-setup label,
+body .chaos-setup label { max-width: none; gap: .55rem; color: var(--text-primary); font-weight: 600; }
+body .time-rush-setup > p,
+body .memory-setup > p { margin: 0; color: var(--text-secondary); line-height: 1.55; }
+body .time-rush-status,
+body .memory-status,
+body .endless-status { padding: clamp(1rem, 3vw, 1.5rem); }
+body .time-rush-clock,
+body .memory-clock { color: var(--text-primary); font: 600 clamp(2.5rem, 8vw, 4rem)/1 ui-monospace, monospace; letter-spacing: -.05em; }
+body .time-rush-status.is-urgent { border-color: color-mix(in srgb, var(--coral) 48%, var(--border-default)); background: color-mix(in srgb, var(--coral) 8%, var(--surface-card)); }
+body .time-rush-status.is-urgent .time-rush-clock { color: var(--coral); }
+body .memory-reference-slot { min-height: 220px; padding: 1rem; border: 1px dashed var(--border-default); border-radius: 1.2rem; background: color-mix(in srgb, var(--surface-card) 75%, transparent); }
+body .memory-reference { display: grid; width: min(100%, 260px); height: auto; gap: .5rem; padding: .6rem; border: 1px solid var(--border-default); border-radius: 1rem; background: var(--surface-raised); box-shadow: var(--mode-shadow); }
+body .memory-reference img { width: 100%; height: auto; max-height: 220px; border-radius: .65rem; }
+body .memory-reference figcaption { color: var(--text-secondary); font-weight: 600; }
+
+body .endless-overview img { border: 1px solid var(--border-default); border-radius: 1rem; box-shadow: var(--mode-shadow); }
+body .endless-editor-columns { gap: clamp(1rem, 3vw, 2rem); }
+body .endless-editor-columns > section,
+body .endless-editor-stages { min-width: 0; padding: clamp(.9rem, 2.5vw, 1.35rem); border: 1px solid var(--border-default); border-radius: 1.2rem; background: var(--surface-card); box-shadow: var(--mode-shadow); }
+body .endless-editor-canvas { border: 1px solid var(--border-default); border-radius: 1rem; background: var(--surface-soft); touch-action: none; }
+body .endless-editor-canvas > img { border-radius: inherit; }
+body .endless-editor-region { border-color: var(--surface-raised); box-shadow: inset 0 0 0 1px rgba(20,35,48,.15); }
+body .endless-editor-region.is-active { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 18%, transparent); }
+body .endless-editor-region b { padding: .2rem .45rem; border-radius: 0 0 .5rem 0; background: var(--text-primary); color: var(--surface-card); }
+body .endless-editor-stages li { padding: .8rem; border-radius: .85rem; background: var(--surface-raised); }
+body .endless-editor-stages li.is-active { border-color: var(--color-blue-600); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-blue-600) 16%, transparent); }
+body .endless-editor-stages button { min-height: 40px; padding-inline: .75rem; border-radius: .65rem; background: var(--surface-control); }
+body .endless-editor-preview svg { overflow: hidden; border: 1px solid var(--border-default); border-radius: 1rem; }
+body .endless-editor-fields { gap: .85rem; }
+body .endless-editor fieldset { border-color: var(--border-default); border-radius: 1rem; }
+
+body .chaos-status { min-height: 4.5rem; padding: 1rem 1.2rem; }
+body .chaos-status > strong { color: var(--text-primary); line-height: 1.5; }
+body .world-progress { margin-top: .5rem; }
+body .world-map { max-width: 58rem; gap: 1.1rem; }
+body .world-path { background: repeating-linear-gradient(to bottom, var(--color-sage-500) 0 12px, transparent 12px 21px); }
+body .world-stop { padding-left: 4.5rem; }
+body .world-stop-marker { top: 1.2rem; width: 2.75rem; height: 2.75rem; border-width: 4px; }
+body .world-stop-content { gap: clamp(.85rem, 2vw, 1.25rem); padding: clamp(.85rem, 2.5vw, 1.25rem); transition: transform .18s ease, box-shadow .18s ease; }
+body .world-stop:not(.is-locked) .world-stop-content:hover { transform: translateY(-2px); box-shadow: var(--mode-shadow-hover); }
+body .world-stop-content > img { border: 1px solid var(--border-default); }
+body .world-stop-content h2 { color: var(--text-primary); font: 500 1.35rem/1.2 var(--font-serif); }
+body .world-stop-content p { color: var(--text-secondary); }
+body .world-restored { font-weight: 700; }
+body .world-finale { color: var(--text-primary); }
+
+@media (max-width: 640px) {
+  body .page-wrap.modes-page,
+  body .page-wrap.race-page,
+  body .page-wrap.circle-page,
+  body .page-wrap.time-rush-page,
+  body .page-wrap.memory-page,
+  body .page-wrap.endless-page,
+  body .page-wrap.endless-editor,
+  body .page-wrap.chaos-page,
+  body .page-wrap.world-page { width: min(100% - 28px, 1160px); }
+  body .mode-card { min-height: 17rem; }
+  body .race-header,
+  body .race-code,
+  body .time-rush-status,
+  body .memory-status,
+  body .endless-status { align-items: flex-start; }
+  body .race-code { flex-wrap: wrap; }
+  body .world-stop { padding-left: 3.6rem; }
+  body .world-stop-marker { left: .1rem; width: 2.45rem; height: 2.45rem; }
+  body .world-path { left: 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .mode-card,
+  body .mode-card:hover,
+  body .modes-back,
+  body .text-action,
+  body .circle-piece,
+  body .world-stop-content { transition: none; }
+}
