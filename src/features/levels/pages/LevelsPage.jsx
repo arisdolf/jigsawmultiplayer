@@ -1,4 +1,4 @@
-﻿import { ArrowLeft, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { ArrowLeft, Search, SlidersHorizontal, Sparkles, Star } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import LevelCard, { LevelCardSkeleton } from '../components/LevelCard'
 import { getLocalLevels } from '../data/localLevels'
@@ -28,7 +28,7 @@ export default function LevelsPage({ levels, loading, error, completions, onPlay
   return (
     <main className="levels-page page-wrap" aria-busy={loading}>
       <div className="page-back-row"><button type="button" className="back-link" onClick={onBack}><ArrowLeft size={16} /> Back home</button><span className="collection-mark"><Sparkles size={15} /> A small collection for a slow day</span></div>
-      <header className="levels-header"><div><p className="section-eyebrow">FIND YOUR NEXT PIECE</p><h1>The puzzle shelf</h1><p>Scenes from a few easy edges to a whole afternoon together.</p></div><div className="levels-total"><strong>{loading ? <span className="data-skeleton levels-count-skeleton" aria-hidden="true" /> : levels.length.toString().padStart(2, '0')}</strong><span>puzzles<br />to share</span></div></header>
+      <header className="levels-header"><div><p className="section-eyebrow">YOUR COLLECTION</p><h1>Your Puzzle Library</h1><p>Find puzzles and custom maps from your catalog. Choose a picture to start playing.</p></div><div className="levels-total"><strong>{loading ? <span className="data-skeleton levels-count-skeleton" aria-hidden="true" /> : levels.length.toString().padStart(2, '0')}</strong><span>puzzles<br />to share</span></div></header>
       <div className="library-tools">
         <label className="library-search"><Search size={17} /><span className="sr-only">Search puzzles</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find a place…" /></label>
         <div className="difficulty-filters" role="group" aria-label="Filter by difficulty"><SlidersHorizontal size={16} /><div>{difficulties.map((item) => <button type="button" key={item} className={difficulty === item ? 'active' : ''} aria-pressed={difficulty === item} onClick={() => setDifficulty(item)}>{item}</button>)}</div></div>
@@ -45,7 +45,7 @@ export default function LevelsPage({ levels, loading, error, completions, onPlay
       ) : (
         <div className="library-empty"><strong>No scene found.</strong><p>Try another title or difficulty.</p><button type="button" className="button button-outline" onClick={() => { setSearch(''); setDifficulty('All') }}>Clear filters</button></div>
       )}
-      <div className="levels-note"><span className="note-sun">✦</span><span>Every puzzle is a shared table. Friends can join any time, leave, and come back to the same pieces.</span></div>
+      <div className="levels-note"><Star className="note-sun" size={19} aria-hidden="true" /><span>Every puzzle is a shared table. Friends can join any time, leave, and come back to the same pieces.</span></div>
     </main>
   )
 }

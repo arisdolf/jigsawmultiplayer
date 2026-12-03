@@ -6,8 +6,8 @@ import PageLoadingSkeleton from '../shared/components/PageLoadingSkeleton'
 import AudioPanel from '../shared/components/AudioPanel'
 import AuthDialog from '../features/auth/components/AuthDialog'
 import Toast from '../shared/components/Toast'
-import HomePage from '../features/home/pages/HomePage'
 import LevelsPage from '../features/levels/pages/LevelsPage'
+import HomePage from '../features/home/pages/HomePage'
 import LegalPage from '../features/legal/pages/LegalPage'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { useAudio } from '../shared/hooks/useAudio'
@@ -30,6 +30,7 @@ import { getRouteScreen, normalizeRoute } from './routes'
 import { usePuzzleLibrary } from './hooks/usePuzzleLibrary'
 import { useRoomNavigation } from './hooks/useRoomNavigation'
 import { useSavedTables } from './hooks/useSavedTables'
+import { getWorldBuilderLevels } from '../features/game/data/worldBuilderCatalog'
 
 const GamePage = lazy(() => import('../features/game/pages/GamePage'))
 const JoinRoom = lazy(() => import('../features/rooms/pages/JoinRoom'))
@@ -45,6 +46,7 @@ const EndlessPage = lazy(() => import('../features/game/pages/EndlessPage'))
 const EndlessEditorPage = lazy(() => import('../features/game/pages/EndlessEditorPage'))
 const ChaosPage = lazy(() => import('../features/game/pages/ChaosPage'))
 const WorldBuilderPage = lazy(() => import('../features/game/pages/WorldBuilderPage'))
+const DEFAULT_CIRCLE_SHAPE = { gridSize: 5, tabDepth: 9 }
 
 function CanonicalRoute() {
   const location = useLocation()
@@ -78,6 +80,7 @@ function AppShell() {
   const [authOpen, setAuthOpen] = useState(false)
   const [audioOpen, setAudioOpen] = useState(false)
   const [joiningRoom, setJoiningRoom] = useState(false)
+  const [circleShapeOptions, setCircleShapeOptions] = useState(DEFAULT_CIRCLE_SHAPE)
   const toastTimer = useRef(null)
   const tell = useCallback((message, type = 'info') => {
     setToast({ message, type })
@@ -182,7 +185,11 @@ function AppShell() {
     authLoading: auth.loading,
     onCompletionsLoaded: recordVisitsForUser,
   })
-  const selectedLevel = levelRecords.find((level) => level.id === activeLevelId)
+  const worldBuilderLevels = getWorldBuilderLevels()
+  const circlePieceCount = circleShapeOptions.gridSize ** 2
+  const circleLevels = levels.map((level, order) => ({ ...level, id: `circle-${level.id}`, source: 'circle', boardShape: 'circle', shapeOptions: circleShapeOptions, order, pieceCount: circlePieceCount }))
+  const gameLevelRecords = [...levelRecords, ...worldBuilderLevels, ...circleLevels]
+  const selectedLevel = gameLevelRecords.find((level) => level.id === activeLevelId)
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
   const ensureUser = useCallback(async () => {
@@ -475,6 +482,11 @@ function AppShell() {
     void createRoom(level)
   }, [createRoom, resumeRoom, rememberLevel, tell])
 
+  const playCircleLevel = useCallback((level, pieceCount, shapeOptions) => {
+    setCircleShapeOptions(shapeOptions)
+    void playLevel({ ...level, id: `circle-${level.id}`, source: 'circle', boardShape: 'circle', shapeOptions, pieceCount })
+  }, [playLevel])
+
   const leaveRoom = useCallback(async () => {
     try {
       await leaveCurrentRoom()
@@ -488,9 +500,10 @@ function AppShell() {
 
   const nextLevel = useCallback(async () => {
     const usable = (item) => item.isActive && (inShared || !item.isLocked)
-    const index = levels.findIndex((item) => item.id === selectedLevel?.id)
-    const next = levels.slice(index + 1).find(usable) || (inShared ? levels.find(usable) : null)
-    if (!next) { setScreen(inShared ? 'together' : 'levels'); tell('You reached the end of the puzzle shelf.', 'success'); return }
+    const track = selectedLevel?.source === 'worldBuilder' ? worldBuilderLevels : selectedLevel?.source === 'circle' ? circleLevels : levels
+    const index = track.findIndex((item) => item.id === selectedLevel?.id)
+    const next = track.slice(index + 1).find(usable) || (inShared ? track.find(usable) : null)
+    if (!next) { setScreen(inShared ? 'together' : selectedLevel?.source === 'worldBuilder' ? 'worldBuilder' : selectedLevel?.source === 'circle' ? 'circle' : 'levels'); tell('You reached the end of this puzzle path.', 'success'); return }
     try {
       if (inShared) {
         await startSharedPuzzle(next.id)
@@ -505,7 +518,7 @@ function AppShell() {
     } catch (error) {
       tell(error.message || 'Could not open the next level.', 'error')
     }
-  }, [levels, inShared, selectedLevel?.id, resetRoom, startSharedPuzzle, rememberLevel, setScreen, tell])
+  }, [levels, worldBuilderLevels, circleLevels, inShared, selectedLevel, resetRoom, startSharedPuzzle, rememberLevel, setScreen, tell])
 
 
   const saveAdminLevel = async (level) => {
@@ -513,22 +526,22 @@ function AppShell() {
     await refreshLevels()
   }
   const libraryLoading = levelsLoading || (Boolean(auth.user) && completionsLoading)
-  const homePage = <HomePage levels={levels} loading={libraryLoading} error={levelsError} authLoading={auth.loading} recentLevels={recentLevels} recentLevelCount={recentIds.length} onPlay={playLevel} onTogether={() => navigate('together')} onModes={() => navigate('modes')} onJoinRoom={() => navigate('join')} onBrowse={() => setScreen('levels')} onRetry={refreshLevels} />
+  const homePage = <HomePage levels={levels} loading={libraryLoading} error={levelsError} recentLevels={recentLevels} recentLevelCount={recentIds.length} authLoading={auth.loading} onPlay={playLevel} onJoinRoom={() => setScreen('join')} onModes={() => navigate('modes')} onTogether={() => navigate('together')} onBrowse={() => setScreen('levels')} onRetry={refreshLevels} />
   const levelsPage = <LevelsPage  levels={levels} loading={libraryLoading} error={levelsError} completions={soloCompletions} onPlay={playLevel} onRetry={refreshLevels} onBack={() => setScreen('home')} interactionDisabled={auth.loading} />
   const pages = {
     home: homePage,
     levels: levelsPage,
-    game: <GamePage shared={inShared} roomControl={roomControl} level={selectedLevel} user={auth.user} audio={audio} onLeave={leaveRoom} onReturnFromGame={() => setScreen(inShared ? 'together' : 'levels')} onShare={shareRoom} onNextLevel={nextLevel} onCompletionSaved={refreshCompletions} />,
+    game: <GamePage shared={inShared} roomControl={roomControl} level={selectedLevel} user={auth.user} audio={audio} onLeave={leaveRoom} onReturnFromGame={() => setScreen(inShared ? 'together' : 'home')} onShare={shareRoom} onNextLevel={nextLevel} onCompletionSaved={refreshCompletions} />,
     join: <JoinRoom onJoin={joinRoomFromHome} onCreate={createRoom} busy={auth.loading || joiningRoom} />,
     race: <RacePage user={auth.user} levels={levels} onBack={() => navigate('home')} onSignIn={() => requestAccount('Sign in to race a friend.')} />,
     modes: <ModesPage onBack={() => navigate('home')} onRace={() => navigate('race')} onCircle={() => navigate('circle')} onTimeRush={() => navigate('timeRush')} onMemory={() => navigate('memory')} onEndless={() => navigate('endless')} onChaos={() => navigate('chaos')} onWorldBuilder={() => navigate('worldBuilder')} />,
-    worldBuilder: <WorldBuilderPage levels={levels} completions={soloCompletions} onBack={() => navigate('modes')} onPlay={playLevel} />,
+    worldBuilder: <WorldBuilderPage levels={worldBuilderLevels} completions={soloCompletions} onBack={() => navigate('modes')} onLibrary={() => setScreen('home')} onPlay={playLevel} />,
     chaos: <ChaosPage levels={levels} user={auth.user} onBack={() => navigate('modes')} />,
     endless: <EndlessPage levels={levels} user={auth.user} isAdmin={auth.isAdmin} onBack={() => navigate('modes')} onEdit={() => navigate('endlessEditor')} />,
     endlessEditor: <EndlessEditorPage levels={levels} user={auth.user} isAdmin={auth.isAdmin} onBack={() => navigate('endless')} />,
     memory: <MemoryPage levels={levels} user={auth.user} onBack={() => navigate('modes')} />,
     timeRush: <TimeRushPage levels={levels} user={auth.user} onBack={() => navigate('modes')} />,
-    circle: <CirclePage levels={levels} onBack={() => navigate('modes')} />,
+    circle: <CirclePage levels={levels} onBack={() => navigate('modes')} onPlay={playCircleLevel} />,
     together: <TogetherPage
       roomControl={roomControl}
       levels={levelRecords}

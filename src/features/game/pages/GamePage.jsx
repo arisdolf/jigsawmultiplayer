@@ -1,5 +1,5 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Check, CircleHelp, Clock3, Image, MessageCircle, Move, Pause, Play, RotateCw, Share2, Sparkles, Trophy, UsersRound, X, Maximize2, Minimize2, Combine, ScanLine } from 'lucide-react'
+import { ArrowLeft, Check, CircleHelp, Clock3, Image, Lightbulb, Map as MapIcon, MessageCircle, Move, Pause, Play, RotateCw, Share2, Sparkles, Trophy, UsersRound, X, Maximize2, Minimize2, Combine, ScanLine } from 'lucide-react'
 import Avatar from '../../../shared/components/Avatar'
 import BoardOnboarding from '../components/BoardOnboarding'
 import ChatPanel from '../../rooms/components/ChatPanel'
@@ -527,7 +527,7 @@ export default function GamePage({ roomControl, level, user, audio, onLeave, onR
                   title="Toggle minimap overview"
                   onClick={() => { setMinimapVisible((v) => !v); trackEvent('large_puzzle_tool_used', { tool: 'minimap' }) }}
                 >
-                  🗺️ Map
+                  <MapIcon size={15} /> Map
                 </button>
                 <button
                   type="button"
@@ -552,7 +552,7 @@ export default function GamePage({ roomControl, level, user, audio, onLeave, onR
                     setTimeout(() => setHintPieceId(null), 3000)
                   }}
                 >
-                  💡 Hint
+                  <Lightbulb size={15} /> Hint
                 </button>
               </>
             )}

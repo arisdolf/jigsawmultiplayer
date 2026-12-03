@@ -99,7 +99,7 @@ export function usePuzzleBoardRenderer(runtime) {
     landscapeRef, viewRef, dragRef, celebrationRef, spritesRef, sceneRef,
     spriteInfoRef, placedLayerRef, paintedRef, flashingRef, renderRef, frameRef,
     fitZoomRef, rafRef, selectedPieceRef, pieceRemovalTimerRef, drawRef, minimapRef,
-    user, players, referenceVisible, referenceOpacity, celebrate,
+    level, user, players, referenceVisible, referenceOpacity, celebrate,
     generation, setRising, setZoom, onCelebrationEnd, fullscreen, edgeOnly, hintPieceId, minimapVisible,
   } = runtime
 
@@ -439,6 +439,12 @@ export function usePuzzleBoardRenderer(runtime) {
   function drawBackdrop(context, grid, image, px, shadows) {
 
     const radius = Math.min(22, grid.cellSize * 0.2)
+    const circle = level.boardShape === 'circle'
+    const targetPath = () => {
+      context.beginPath()
+      if (circle) context.arc(grid.width / 2, grid.height / 2, Math.min(grid.width, grid.height) / 2, 0, Math.PI * 2)
+      else context.roundRect(0, 0, grid.width, grid.height, radius)
+    }
 
     context.save()
     if (shadows) {
@@ -447,21 +453,30 @@ export function usePuzzleBoardRenderer(runtime) {
       context.shadowOffsetY = 10
     }
     context.fillStyle = paletteRef.current.board
-    context.beginPath()
-    context.roundRect(0, 0, grid.width, grid.height, radius)
+    targetPath()
     context.fill()
     context.restore()
 
     if (referenceVisible && image && !celebrationRef.current) {
       context.save()
       context.globalAlpha = referenceOpacity
-      context.beginPath()
-      context.roundRect(0, 0, grid.width, grid.height, radius)
+      targetPath()
       context.clip()
       context.drawImage(image, 0, 0, grid.width, grid.height)
       context.restore()
     }
-    if (placedLayerRef.current) context.drawImage(placedLayerRef.current, 0, 0, grid.width, grid.height)
+    if (placedLayerRef.current) {
+      context.save()
+      if (circle) { targetPath(); context.clip() }
+      context.drawImage(placedLayerRef.current, 0, 0, grid.width, grid.height)
+      context.restore()
+    }
+    if (circle) {
+      targetPath()
+      context.strokeStyle = `rgba(${paletteRef.current.rim}, 0.62)`
+      context.lineWidth = 3 * px
+      context.stroke()
+    }
   }
 
  function drawSprite(context, piece, px, active = false, scale = 1, lift = 1) {

@@ -20,8 +20,12 @@
   border-radius: 13px;
 }
 
-.onboarding-step-emoji {
-  font-size: 26px;
+.onboarding-step-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--blue);
   line-height: 1;
   flex: 0 0 auto;
   margin-top: 2px;

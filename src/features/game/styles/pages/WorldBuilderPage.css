@@ -1,6 +1,7 @@
 .world-page { display:grid; gap:1.5rem; padding-block:2rem 5rem; }
 .world-header { display:grid; gap:.6rem; }
-.world-header > button { justify-self:start; display:flex; gap:.4rem; align-items:center; }
+.world-header-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.4rem; }
+.world-header-actions > button { display:flex; gap:.4rem; align-items:center; min-height:44px; }
 .world-header h1 { margin:0; font:500 clamp(2.2rem,5vw,3.7rem)/1.08 var(--font-serif); color:var(--blue-deep); }
 .world-header > p:not(.section-eyebrow) { margin:0; color:var(--text-muted); }
 .world-progress { display:grid; gap:.4rem; width:min(100%,32rem); margin-top:.5rem; }

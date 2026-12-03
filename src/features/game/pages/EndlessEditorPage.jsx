@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import PuzzlePicker from '../../levels/components/PuzzlePicker'
 import { getEndlessLayout, saveEndlessLayout } from '../services/endlessService.js'
 import '../styles/pages/EndlessEditorPage.css'
 
@@ -12,7 +13,7 @@ function Editor({ levels, onBack, isAdmin }) {
   const selected = levels.find((level) => level.id === selection) || levels[0]
   return <main className="page-wrap endless-editor">
     <header><button type="button" className="text-action" onClick={onBack}>Back to modes</button><h1>Endless editor</h1><p>Divide a picture into rectangular stages, then arrange their reveal order. Cover the whole picture without overlaps.</p></header>
-    <label className="endless-editor-picture">Picture<select value={selected?.id || ''} onChange={(event) => setSelection(event.target.value)}>{levels.map((level) => <option key={level.id} value={level.id}>{level.title}</option>)}</select></label>
+    {selected && <PuzzlePicker levels={levels} value={selected.id} onChange={setSelection} label="Choose a puzzle image" />}
     {selected ? <LayoutEditor key={`${selected.id}:${selected.imageURL}`} level={selected} isAdmin={isAdmin} /> : <p>No pictures are available.</p>}
   </main>
 }

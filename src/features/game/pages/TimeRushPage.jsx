@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import RaceBoard from '../components/RaceBoard'
+import PuzzlePicker from '../../levels/components/PuzzlePicker'
 import '../styles/pages/TimeRushPage.css'
 
 const secondsFor = (level) => Number(level.pieceCount) * 20 + 300
@@ -70,9 +71,7 @@ function TimeRushSession({ levels, uid, onBack }) {
   return <main className="page-wrap time-rush-page">
     <header><button type="button" className="text-action" onClick={onBack}>Back to modes</button><h1>Time Rush</h1><p>Finish your puzzle before the clock reaches zero.</p></header>
     {!attempt ? <section className="time-rush-setup">
-      <label>Picture<select value={selected?.id || ''} onChange={(event) => setSelection(event.target.value)}>
-        {available.map((level) => <option key={level.id} value={level.id}>{level.title}</option>)}
-      </select></label>
+      {selected && <PuzzlePicker levels={available} value={selected.id} onChange={setSelection} label="Choose a puzzle" />}
       {selected && <><strong>{selected.pieceCount} pieces · {clock(secondsFor(selected))} to solve</strong>
         <p>Estimated solve time: 20 seconds per piece, plus 5 extra minutes.</p></>}
       <button type="button" className="button button-primary" disabled={!selected} onClick={() => start(selected)}>Start Time Rush</button>

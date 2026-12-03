@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import RaceBoard from '../../game/components/RaceBoard'
+import PuzzlePicker from '../../levels/components/PuzzlePicker'
 import { createRace, finishRace, joinRace, readyRace, watchRace } from '../services/raceService'
 import { copyTextWithFallback } from '../utils/sharedTable'
 import '../styles/pages/RacePage.css'
@@ -121,9 +122,7 @@ function RaceSession({ uid, levels, onBack }) {
             if (chosen) void perform(async () => remember(await createRace(uid, chosen.id)))
           }}>
             <h2>Host a race</h2><p>Share the invite code with up to seven friends.</p>
-            <label>Puzzle<select value={chosen?.id || ''} onChange={(event) => setSelection(event.target.value)}>
-              {available.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.pieceCount} pieces</option>)}
-            </select></label>
+            {chosen && <PuzzlePicker levels={available} value={chosen.id} onChange={setSelection} label="Choose a puzzle" />}
             <button className="button button-primary" disabled={!chosen || busy}>Create invite code</button>
           </form>
           <form className="race-panel" onSubmit={(event) => {

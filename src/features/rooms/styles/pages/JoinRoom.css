@@ -91,22 +91,24 @@
   inset: 0;
   pointer-events: none;
 }
-.join-page-decoration span {
+.join-page-decoration svg {
   position: absolute;
   color: #cf9b8b;
-  font-size: 22px;
+  width: 22px;
+  height: 22px;
 }
-.join-page-decoration span:nth-child(1) {
+.join-page-decoration svg:nth-child(1) {
   top: 19%;
   left: 19%;
 }
-.join-page-decoration span:nth-child(2) {
+.join-page-decoration svg:nth-child(2) {
   right: 18%;
   top: 28%;
   color: #90a9bb;
-  font-size: 31px;
+  width: 31px;
+  height: 31px;
 }
-.join-page-decoration span:nth-child(3) {
+.join-page-decoration svg:nth-child(3) {
   right: 23%;
   bottom: 17%;
   color: #a5b69e;
@@ -121,13 +123,13 @@
   .join-page-card h1 {
     font-size: 37px;
   }
-  .join-page-decoration span:nth-child(1) {
+  .join-page-decoration svg:nth-child(1) {
     left: 4%;
   }
-  .join-page-decoration span:nth-child(2) {
+  .join-page-decoration svg:nth-child(2) {
     right: 3%;
   }
-  .join-page-decoration span:nth-child(3) {
+  .join-page-decoration svg:nth-child(3) {
     right: 7%;
   }
 }

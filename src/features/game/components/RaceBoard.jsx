@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Combine, Image, Maximize2, Minimize2, ScanLine, X } from 'lucide-react'
 import PuzzleBoard from './PuzzleBoard'
 import { reportRaceProgress } from '../../rooms/services/raceService'
+import '../styles/components/ModePuzzleBoard.css'
 
 const noop = () => {}
 
@@ -34,7 +36,7 @@ function privateBoard(storageKey) {
   }
 }
 
-export default function RaceBoard({ code, uid, level, disabled = false, onFinish, onReadyChange, publishProgress = true, referenceVisible = true, chaos = false, onChaos }) {
+export default function RaceBoard({ code, uid, level, disabled = false, onFinish, onReadyChange, publishProgress = true, referenceVisible: controlledReferenceVisible, allowReferenceToggle = true, chaos = false, onChaos, onSound = noop }) {
   const user = useMemo(() => ({ uid }), [uid])
   const raceLevel = useMemo(() => ({ ...level, roomStatus: 'playing', layoutSeed: code }), [level, code])
   const control = useMemo(() => privateBoard(
@@ -43,6 +45,16 @@ export default function RaceBoard({ code, uid, level, disabled = false, onFinish
   const [total, setTotal] = useState(0)
   const countPieces = useCallback((_grid, count) => setTotal(count), [])
   const [placed, setPlaced] = useState(() => Object.values(control.piecesRef.current).filter((piece) => piece.placed).length)
+  const shellRef = useRef(null)
+  const [localReferenceVisible, setLocalReferenceVisible] = useState(false)
+  const referenceVisible = controlledReferenceVisible ?? localReferenceVisible
+  const [referenceOpacity, setReferenceOpacity] = useState(18)
+  const [pictureOpen, setPictureOpen] = useState(false)
+  const [edgeOnly, setEdgeOnly] = useState(false)
+  const [minimapVisible, setMinimapVisible] = useState(false)
+  const [gatherToken, setGatherToken] = useState(0)
+  const [hintPieceId, setHintPieceId] = useState(null)
+  const [fullscreen, setFullscreen] = useState(false)
   useEffect(() => {
     if (!chaos || disabled) return undefined
     let timer
@@ -84,15 +96,49 @@ export default function RaceBoard({ code, uid, level, disabled = false, onFinish
     }
   }, [uid, code, placed, total, control, publishProgress])
   const complete = total > 0 && placed === total
+  const toggleFullscreen = async () => {
+    if (!document.fullscreenElement) await shellRef.current?.requestFullscreen?.()
+    else await document.exitFullscreen?.()
+  }
+  useEffect(() => {
+    const update = () => setFullscreen(document.fullscreenElement === shellRef.current)
+    document.addEventListener('fullscreenchange', update)
+    return () => document.removeEventListener('fullscreenchange', update)
+  }, [])
+  useEffect(() => {
+    if (!hintPieceId) return undefined
+    const timer = setTimeout(() => setHintPieceId(null), 3000)
+    return () => clearTimeout(timer)
+  }, [hintPieceId])
+  function hintPiece() {
+    const pieces = Object.values(control.piecesRef.current).filter((piece) => !piece.placed)
+    if (pieces.length) setHintPieceId(pieces[Math.floor(Math.random() * pieces.length)].id)
+  }
   useEffect(() => {
     if (complete) onFinish()
   }, [complete, onFinish])
-  return <>
-    <p>{placed} of {total || level.pieceCount} pieces placed</p>
-    <div inert={disabled || complete} style={{ height: 'clamp(340px, 65dvh, 800px)' }}>
+  return <section className="mode-play-surface" ref={shellRef} aria-label={`${level.title} puzzle game`}>
+    <div className="mode-play-status"><strong>{placed.toLocaleString()} <span>of</span> {(total || level.pieceCount).toLocaleString()}</strong><span>pieces placed</span></div>
+    <div className="mode-board-toolbar" aria-label="Puzzle tools">
+      {allowReferenceToggle && <>
+        <button type="button" className={referenceVisible ? 'is-active' : ''} aria-pressed={referenceVisible} onClick={() => setLocalReferenceVisible((value) => !value)}><Image size={16} /> Reference</button>
+        <label className="mode-reference-opacity"><span>Reference opacity</span><input aria-label="Reference opacity" type="range" min="5" max="70" value={referenceOpacity} disabled={!referenceVisible} onChange={(event) => setReferenceOpacity(Number(event.target.value))} /></label>
+        <button type="button" className={pictureOpen ? 'is-active' : ''} aria-pressed={pictureOpen} onClick={() => setPictureOpen((value) => !value)}><Image size={16} /> Picture</button>
+      </>}
+      {(total || level.pieceCount) >= 100 && <>
+        <button type="button" className={edgeOnly ? 'is-active' : ''} aria-pressed={edgeOnly} onClick={() => setEdgeOnly((value) => !value)}><ScanLine size={16} /> Edges</button>
+        <button type="button" className={minimapVisible ? 'is-active' : ''} aria-pressed={minimapVisible} onClick={() => setMinimapVisible((value) => !value)}>Map</button>
+        <button type="button" onClick={() => setGatherToken((value) => value + 1)}><Combine size={16} /> Gather</button>
+        <button type="button" onClick={hintPiece}>Hint</button>
+      </>}
+      <button type="button" className="mode-fullscreen-toggle" onClick={() => void toggleFullscreen()}>{fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}<span>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</span></button>
+    </div>
+    <div className="mode-board-frame" inert={disabled || complete}>
+      {pictureOpen && <figure className="mode-picture-reference"><button type="button" aria-label="Close reference picture" onClick={() => setPictureOpen(false)}><X size={16} /></button><img src={level.imageURL} alt={level.imageAlt || `${level.title} reference`} /></figure>}
       <PuzzleBoard level={raceLevel} user={user} roomControl={control} isHost={false}
         disabled={disabled || complete} onGenerated={countPieces} onReadyChange={onReadyChange}
-        onSound={noop} referenceVisible={referenceVisible} />
+        onSound={onSound} referenceVisible={referenceVisible} referenceOpacity={referenceOpacity / 100}
+        edgeOnly={edgeOnly} minimapVisible={minimapVisible} gatherToken={gatherToken} hintPieceId={hintPieceId} />
     </div>
-  </>
+  </section>
 }

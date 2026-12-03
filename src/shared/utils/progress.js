@@ -51,16 +51,16 @@ export function bumpStreak() {
 }
 
 export const ACHIEVEMENTS = [
-  { id: 'first-table', name: 'First Table', hint: 'Finish your first puzzle', icon: '🧩' },
-  { id: 'steady-hands', name: 'Steady Hands', hint: 'Place 100 pieces in one puzzle', icon: '🖐️' },
-  { id: 'full-table', name: 'Full House', hint: 'Finish a puzzle with 8 players', icon: '🏠' },
-  { id: 'master-table', name: 'Master Table', hint: 'Finish a 5,000-piece puzzle', icon: '👑' },
-  { id: 'regular', name: 'Table Regular', hint: 'Finish 5 puzzles', icon: '☕' },
-  { id: 'scene-collector', name: 'Scene Collector', hint: 'Complete 5 different puzzles', icon: '🖼️' },
-  { id: 'piece-collector', name: 'Piece Collector', hint: 'Place 500 pieces across puzzles', icon: '🧺' },
-  { id: 'solo-solver', name: 'Solo Solver', hint: 'Finish a puzzle on your own', icon: '🧑‍🎨' },
-  { id: 'team-player', name: 'Good Company', hint: 'Finish a puzzle with another player', icon: '🤝' },
-  { id: 'quick-fit', name: 'Quick Fit', hint: 'Finish within 20 seconds per piece', icon: '⚡' },
+  { id: 'first-table', name: 'First Table', hint: 'Finish your first puzzle', icon: 'Puzzle' },
+  { id: 'steady-hands', name: 'Steady Hands', hint: 'Place 100 pieces in one puzzle', icon: 'Hand' },
+  { id: 'full-table', name: 'Full House', hint: 'Finish a puzzle with 8 players', icon: 'House' },
+  { id: 'master-table', name: 'Master Table', hint: 'Finish a 5,000-piece puzzle', icon: 'Crown' },
+  { id: 'regular', name: 'Table Regular', hint: 'Finish 5 puzzles', icon: 'Coffee' },
+  { id: 'scene-collector', name: 'Scene Collector', hint: 'Complete 5 different puzzles', icon: 'Image' },
+  { id: 'piece-collector', name: 'Piece Collector', hint: 'Place 500 pieces across puzzles', icon: 'Layers3' },
+  { id: 'solo-solver', name: 'Solo Solver', hint: 'Finish a puzzle on your own', icon: 'Palette' },
+  { id: 'team-player', name: 'Good Company', hint: 'Finish a puzzle with another player', icon: 'UsersRound' },
+  { id: 'quick-fit', name: 'Quick Fit', hint: 'Finish within 20 seconds per piece', icon: 'Zap' },
 ]
 
 export const ACHIEVEMENT_NAMES = Object.fromEntries(ACHIEVEMENTS.map(({ id, name }) => [id, name]))

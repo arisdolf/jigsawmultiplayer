@@ -1,18 +1,18 @@
-﻿import { ArrowLeft, Home, Heart, LogOut, Music2, Puzzle, Settings2, ShieldCheck, Sparkles, UserRound, UsersRound, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, Gamepad2, Heart, Home, LogOut, Music2, Puzzle, Settings2, ShieldCheck, UserRound, UsersRound, Volume2, VolumeX } from 'lucide-react'
 import Avatar from './Avatar'
 import '../styles/components/TopBar.css'
 import '../styles/components/TopBar.mobile.css'
 
 const links = [
-  { id: 'home', label: 'Home', icon: Sparkles },
-  { id: 'levels', label: 'Puzzle library', icon: Puzzle },
-  { id: 'modes', label: 'Modes', icon: Sparkles },
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'levels', label: 'Puzzle Library', icon: Puzzle },
+  { id: 'modes', label: 'Modes', icon: Gamepad2 },
     { id: 'together', label: 'Together', icon: Heart },
 ]
 const mobileLinks = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'levels', label: 'Play', icon: Puzzle },
-  { id: 'modes', label: 'Modes', icon: Sparkles },
+  { id: 'levels', label: 'Library', icon: Puzzle },
+  { id: 'modes', label: 'Modes', icon: Gamepad2 },
   { id: 'together', label: 'Together', icon: UsersRound },
   { id: 'profile', label: 'Profile', icon: UserRound },
 ]

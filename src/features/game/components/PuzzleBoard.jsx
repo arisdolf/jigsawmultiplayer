@@ -115,7 +115,7 @@ export default function PuzzleBoard({
 
         onKeyDown={input.handleKeyboard}
       />
-      <p id="puzzle-keyboard-help" className="sr-only">Press Space to select the next loose piece. Use arrow keys to move it, Enter to place it, and Escape to release it. Press R to rotate a piece when rotation is enabled.</p>
+      <p id="puzzle-keyboard-help" className="sr-only">Drag empty board space to move the board. Drag a piece to move it. Press Space to select the next loose piece. Use arrow keys to move it, Enter to place it, and Escape to release it. Press R to rotate a piece when rotation is enabled.</p>
       {minimapVisible && generation.ready && (
         <canvas ref={minimapRef} className="board-minimap" width={150} height={105} aria-label="Puzzle minimap" />
       )}

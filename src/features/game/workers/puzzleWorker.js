@@ -2,13 +2,14 @@ import { generatePuzzlePieces, getPiecePath } from '../utils/puzzleEngine'
 
 self.onmessage = async (event) => {
   
-    const { pieceCount, imageAspect, seed, shuffleRotation, layoutSeed } = event.data
+    const { pieceCount, imageAspect, seed, shuffleRotation, layoutSeed, tabDepth } = event.data
   try {
     const { grid, pieces } = await generatePuzzlePieces({
       pieceCount,
       imageAspect,
       seed,
       shuffleRotation,
+      tabDepth,
       layoutSeed,
       onProgress: (progress) => self.postMessage({ type: 'progress', progress: progress * 0.7 }),
     })

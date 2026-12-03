@@ -2,6 +2,7 @@
 import { ArrowRight, Check, Clock3, Copy, Heart, KeyRound, List, Plus, Puzzle, RotateCw, Sparkles, Trash2 } from 'lucide-react'
 import Avatar from '../../../shared/components/Avatar'
 import Modal from '../../../shared/components/Modal'
+import PuzzlePicker from '../../levels/components/PuzzlePicker'
 import { getSharedHistoryForTables, getUserTableDetails } from '../services/roomService'
 import { copyTextWithFallback } from '../utils/sharedTable'
 import { IMAGE_ERROR_PLACEHOLDER, setImageFallback } from '../../../shared/utils/imageFallback'
@@ -217,6 +218,7 @@ const selectedLevel = selected ? levelFor(selected.levelId) : null
     if (a.owned !== b.owned) return a.owned ? -1 : 1
     return (b.updatedAt || 0) - (a.updatedAt || 0)
   })
+  const availableLevels = levels.filter((item) => item.isActive || (!pendingCode && item.id === level?.id))
 
   function openPuzzlePicker(newTableCode = '') {
     setPendingCode(newTableCode)
@@ -419,11 +421,7 @@ const selectedLevel = selected ? levelFor(selected.levelId) : null
       </Modal>
 
       <Modal open={pickerOpen} onClose={closePicker} title={pendingCode ? 'Pick a puzzle for your new table' : 'Start another puzzle?'} description={pendingCode ? `Table ${pendingCode} is reserved. Choose the first puzzle to play on it.` : 'Each puzzle keeps its own progress. Choose a level to start or continue; this board stays saved.'} className="confirm-modal">
-        <label className="together-pick">Choose a puzzle
-          <select value={pickId} onChange={(event) => setPickId(event.target.value)}>
-            {levels.filter((item) => item.isActive || (!pendingCode && item.id === level?.id)).map((item) => <option key={item.id} value={item.id}>{item.order}. {item.title} · {Number(item.pieceCount).toLocaleString()} pieces{!pendingCode && item.id === level?.id ? ' · current puzzle' : ''}</option>)}
-          </select>
-        </label>
+        <PuzzlePicker levels={availableLevels} value={pickId} onChange={setPickId} label="Choose a puzzle" disabled={busy} />
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="together-actions"><button type="button" className="button button-quiet" onClick={closePicker}>{pendingCode ? 'Not now' : 'Keep this one'}</button><button type="button" className="button button-primary" onClick={startSelectedPuzzle} disabled={busy || !pickId}><Sparkles size={16} /> {busy ? 'Setting out…' : !pendingCode && pickId === level?.id ? 'Continue this puzzle' : 'Open puzzle'}</button></div>
       </Modal>

@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { ArrowLeft, BookOpen, Clock3, LogOut, Puzzle, Save, Settings2, Sparkles, Trash2, UserRound, UsersRound } from 'lucide-react'
+import { ArrowLeft, BookOpen, Clock3, Coffee, Crown, Hand, House, Image, Layers3, LogOut, Palette, Puzzle, Save, Settings2, Sparkles, Trash2, UserRound, UsersRound, Zap } from 'lucide-react'
 import Avatar from '../../../shared/components/Avatar'
 import { setImageFallback } from '../../../shared/utils/imageFallback'
 import '../styles/pages/ProfilePage.css'
 import '../styles/pages/ProfilePage.mobile.css'
 import { ACHIEVEMENTS } from '../../../shared/utils/progress'
 import { formatCompletionDuration, formatTotalDuration } from '../../game/utils/puzzlePresentation'
+
+const achievementIcons = { Puzzle, Hand, House, Crown, Coffee, Image, Layers3, Palette, UsersRound, Zap }
 
 export default function ProfilePage({ user, completions, completionsLoading = false, roomsVisited = 0, levels, onBack, onNavigate, onRename, onSignOut, onDeleteAccount, isAdmin, onAdmin }) {
   const [name, setName] = useState(user?.displayName || '')
@@ -126,9 +128,10 @@ export default function ProfilePage({ user, completions, completionsLoading = fa
             <ul className="profile-achievements-grid">
               {ACHIEVEMENTS.map((achievement) => {
                 const earned = earnedAchievements.has(achievement.id)
+                const Icon = achievementIcons[achievement.icon] || Sparkles
                 return (
                   <li className={'profile-achievement-card ' + (earned ? 'is-earned' : 'is-locked')} key={achievement.id}>
-                    <span className="profile-achievement-icon" aria-hidden="true">{achievement.icon}</span>
+                    <span className="profile-achievement-icon" aria-hidden="true"><Icon size={18} /></span>
                     <span className="profile-achievement-copy"><strong>{achievement.name}</strong><small>{achievement.hint}</small></span>
                     <span className="profile-achievement-status">{earned ? 'Earned' : 'Locked'}</span>
                   </li>

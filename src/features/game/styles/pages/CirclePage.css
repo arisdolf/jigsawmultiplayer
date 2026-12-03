@@ -12,3 +12,16 @@
 .circle-piece-edge { fill: transparent; stroke: var(--text-primary); stroke-width: 1; pointer-events: all; }
 .circle-piece:focus-visible .circle-piece-edge { stroke: var(--coral); stroke-width: 4; }
 .circle-instructions { color: var(--text-muted); font-size: .9rem; }
+.circle-shape-toggle { justify-self: start; }
+.circle-shape-editor { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(14rem, .8fr); align-items: center; gap: 1.5rem; width: min(100%, 52rem); padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--border-default); border-radius: 1rem; background: var(--surface-card); }
+.circle-shape-editor h2 { margin: .25rem 0; font-family: var(--font-serif); }
+.circle-shape-editor > div > p:not(.section-eyebrow) { color: var(--text-muted); }
+.circle-shape-editor label { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; margin-block: 1rem; font-weight: 600; }
+.circle-shape-editor input { grid-column: 1 / -1; width: 100%; accent-color: var(--coral); }
+.circle-shape-piece-count { font-weight: 700; }
+.circle-shape-editor svg { width: min(100%, 20rem); justify-self: center; overflow: visible; }
+.circle-shape-preview-piece { fill: var(--surface-page); stroke: var(--text-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.circle-preview-fill { fill: var(--surface-page); }
+.circle-preview-outline { fill: none; stroke: var(--coral); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.circle-start { justify-self: start; }
+@media (max-width: 620px) { .circle-shape-editor { grid-template-columns: 1fr; } }

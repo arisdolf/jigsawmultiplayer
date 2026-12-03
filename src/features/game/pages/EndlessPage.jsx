@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import RaceBoard from '../components/RaceBoard'
+import PuzzlePicker from '../../levels/components/PuzzlePicker'
 import { getEndlessLayout } from '../services/endlessService'
 import '../styles/pages/EndlessPage.css'
 
@@ -84,9 +85,7 @@ function EndlessSession({ levels, uid, isAdmin, onBack, onEdit }) {
     <header><button type="button" className="text-action" onClick={onBack}>Back to modes</button>
       <h1>Endless</h1><p>One picture, one region at a time. Complete each puzzle to reveal the whole scene.</p></header>
     {!attempt ? <section className="endless-setup">
-      <label>Picture<select value={selected?.id || ''} onChange={(event) => setSelection(event.target.value)}>
-        {available.map((level) => <option key={level.id} value={level.id}>{level.title}</option>)}
-      </select></label>
+      {selected && <PuzzlePicker levels={available} value={selected.id} onChange={setSelection} label="Choose a puzzle" />}
       {!selected && <p>No puzzles are available yet.</p>}
       <div className="endless-actions"><button type="button" className="button button-primary" disabled={!selected}
         onClick={() => setAttempt({ id: crypto.randomUUID(), levelId: selected.id, stage: 0 })}>Start Endless</button>

@@ -1,0 +1,18 @@
+.puzzle-picker { display: grid; gap: .7rem; width: 100%; min-width: 0; }
+.puzzle-picker-label { margin: 0; color: var(--text-primary); font-size: 1rem; font-weight: 700; }
+.puzzle-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .7rem; max-height: min(34rem, 52vh); overflow: auto; padding: 2px 4px 5px 2px; }
+.puzzle-picker-card { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: .75rem; min-width: 0; padding: .55rem; border: 1px solid var(--border-default); border-radius: 1rem; background: var(--surface-raised); color: var(--text-primary); text-align: left; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.puzzle-picker-card:hover:not(:disabled) { transform: translateY(-1px); border-color: color-mix(in srgb, var(--color-blue-600) 55%, var(--border-default)); }
+.puzzle-picker-card.is-selected { border-color: var(--color-blue-600); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-blue-600) 18%, transparent); }
+.puzzle-picker-card:focus-visible { outline: 3px solid var(--color-blue-600); outline-offset: 2px; }
+.puzzle-picker-card:disabled { opacity: .55; cursor: not-allowed; }
+.puzzle-picker-image { position: relative; display: block; width: 5rem; aspect-ratio: 1.28; overflow: hidden; border-radius: .7rem; background: var(--surface-soft); }
+.puzzle-picker-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.puzzle-picker-order { position: absolute; top: .3rem; left: .35rem; padding: .1rem .3rem; border-radius: .35rem; color: white; background: #172635b8; font-size: .65rem; font-weight: 800; }
+.puzzle-picker-check { position: absolute; right: .3rem; bottom: .3rem; display: grid; width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 50%; color: var(--surface-raised); background: var(--color-blue-600); font-size: .85rem; font-weight: 800; }
+.puzzle-picker-copy { display: grid; min-width: 0; gap: .25rem; }
+.puzzle-picker-copy strong { overflow: hidden; color: var(--text-primary); font-size: .9rem; line-height: 1.25; text-overflow: ellipsis; }
+.puzzle-picker-copy > span { color: var(--text-secondary); font-size: .76rem; }
+.puzzle-picker-empty { grid-column: 1 / -1; margin: 0; color: var(--text-secondary); }
+@media (max-width: 520px) { .puzzle-picker-grid { grid-template-columns: 1fr; max-height: none; } }
+@media (prefers-reduced-motion: reduce) { .puzzle-picker-card { transition: none; } }

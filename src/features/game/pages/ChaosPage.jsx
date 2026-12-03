@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import RaceBoard from '../components/RaceBoard'
+import PuzzlePicker from '../../levels/components/PuzzlePicker'
 import '../styles/pages/ChaosPage.css'
 
 export default function ChaosPage({ levels, user, onBack }) {
@@ -14,7 +15,7 @@ export default function ChaosPage({ levels, user, onBack }) {
   return <main className="page-wrap chaos-page">
     <header><button className="text-action" onClick={onBack}>Back to modes</button><h1>Chaos</h1><p>Solve while loose pieces shuffle and rotate every 22–32 seconds.</p></header>
     {!attempt ? <section className="chaos-setup">
-      <label>Picture<select value={selected?.id || ''} onChange={(event) => setLevelId(event.target.value)}>{available.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      {selected && <PuzzlePicker levels={available} value={selected.id} onChange={setLevelId} label="Choose a puzzle" />}
       <p>Placed pieces stay locked. The screen warns you three seconds before each disruption.</p>
       <button className="button button-primary" disabled={!selected} onClick={() => { setFeedback('Disruptions start after your board is ready.'); setAttempt({ id: crypto.randomUUID(), levelId: selected.id, complete: false }) }}>Start Chaos</button>
     </section> : level ? <>

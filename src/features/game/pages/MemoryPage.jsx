@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import RaceBoard from '../components/RaceBoard'
+import PuzzlePicker from '../../levels/components/PuzzlePicker'
 import '../styles/pages/MemoryPage.css'
 
 const referenceSeconds = 120
@@ -71,9 +72,7 @@ function MemorySession({ levels, uid, onBack }) {
   return <main className="page-wrap memory-page">
     <header><button type="button" className="text-action" onClick={onBack}>Back to modes</button><h1>Memory</h1><p>Study the picture while you solve. After two minutes, finish from memory.</p></header>
     {!attempt ? <section className="memory-setup">
-      <label>Picture<select value={selected?.id || ''} onChange={(event) => setSelection(event.target.value)}>
-        {available.map((level) => <option key={level.id} value={level.id}>{level.title}</option>)}
-      </select></label>
+      {selected && <PuzzlePicker levels={available} value={selected.id} onChange={setSelection} label="Choose a puzzle" />}
       <p>The reference timer starts when your puzzle is ready. You can move pieces immediately.</p>
       <button type="button" className="button button-primary" disabled={!selected} onClick={() => start(selected)}>Start Memory</button>
     </section> : playing ? <>
@@ -86,7 +85,7 @@ function MemorySession({ levels, uid, onBack }) {
           : <p>{attempt.completed ? 'You finished the picture.' : deadline ? 'Reference time has ended.' : 'Your reference appears when the board loads.'}</p>}
       </div>
       <RaceBoard key={attempt.id} code={attempt.id} uid={uid} level={playing} publishProgress={false}
-        referenceVisible={showReference} disabled={!deadline || attempt.completed} onReadyChange={ready} onFinish={finish} />
+        referenceVisible={showReference} allowReferenceToggle={false} disabled={!deadline || attempt.completed} onReadyChange={ready} onFinish={finish} />
       {attempt.completed && <div className="memory-actions"><button type="button" className="button button-primary" onClick={() => start(playing)}>Play again</button><button type="button" className="text-action" onClick={() => setAttempt(null)}>Choose another puzzle</button></div>}
     </> : <div><p role="status">Loading the saved puzzle…</p><button type="button" className="text-action" onClick={() => setAttempt(null)}>Choose another puzzle</button></div>}
   </main>

@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, LockKeyhole, MapPin, Sparkles } from 'lucide-react'
 import '../styles/pages/WorldBuilderPage.css'
 
-export default function WorldBuilderPage({ levels, completions, onBack, onPlay }) {
+export default function WorldBuilderPage({ levels, completions, onBack, onModes, onLibrary, backLabel = 'Back to modes', onPlay }) {
   const ordered = [...levels].filter((level) => level.isActive).sort((a, b) => Number(a.order) - Number(b.order))
   const completedIds = new Set(completions.map((record) => record.levelId))
   const firstOpen = ordered.findIndex((level) => !completedIds.has(level.id))
@@ -10,7 +10,7 @@ export default function WorldBuilderPage({ levels, completions, onBack, onPlay }
   const progress = ordered.length ? Math.round(completed / ordered.length * 100) : 0
 
   return <main className="page-wrap world-page">
-    <header className="world-header"><button className="text-action" onClick={onBack}><ArrowLeft size={16} /> Back to modes</button>
+    <header className="world-header"><nav className="world-header-actions" aria-label="World navigation"><button className="text-action" onClick={onBack}><ArrowLeft size={16} /> {backLabel}</button>{onModes && <button type="button" className="text-action" onClick={onModes}>Game modes</button>}{onLibrary && <button type="button" className="button button-primary" onClick={onLibrary}>Your Puzzle Library</button>}</nav>
       <p className="section-eyebrow">YOUR CAREER</p><h1>World Builder</h1><p>Complete puzzles to bring each stop on the map to life.</p>
       <div className="world-progress"><span>{completed} of {ordered.length} places restored</span><progress max="100" value={progress} aria-label={`${progress}% of world restored`} /></div>
     </header>

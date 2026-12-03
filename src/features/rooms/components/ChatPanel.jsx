@@ -1,5 +1,5 @@
-﻿import { useEffect, useRef, useState } from 'react'
-import { MessageCircle, Send } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { MessageCircle, Send, Sparkles } from 'lucide-react'
 import Avatar from '../../../shared/components/Avatar'
 import { formatClockTime } from '../../game/utils/puzzlePresentation'
 import '../styles/components/ChatPanel.css'
@@ -35,7 +35,7 @@ export default function ChatPanel({ messages = [], onSend, currentUser, compact 
       <header className="chat-heading"><div className="chat-heading-icon"><MessageCircle size={17} /></div><div><strong>Little notes</strong><span>{messages.length ? `${messages.length} messages` : 'Say hello'}</span></div></header>
       <div className="chat-message-list" ref={listRef} role="log" aria-live="polite" aria-relevant="additions text">
         {messages.length === 0 ? (
-          <div className="chat-empty"><span className="chat-empty-dot">✦</span><p>Room is quiet. Leave a kind note for your puzzle pals.</p></div>
+          <div className="chat-empty"><Sparkles className="chat-empty-dot" size={18} aria-hidden="true" /><p>Room is quiet. Leave a kind note for your puzzle pals.</p></div>
         ) : messages.map((message) => {
           const own = message.uid === currentUser?.uid
           return (

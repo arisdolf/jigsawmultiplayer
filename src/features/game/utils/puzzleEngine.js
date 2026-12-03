@@ -58,8 +58,14 @@ function getEdgeStyle(axis, x, y, seed = '') {
 }
 
 // One edge as cubic segments, in world order (u from 0 to 1). v is how far it sticks out.
-function knobSegments({ center: c, waveA, waveB }) {
-  const { neck: n, head: r, rise: h, flare: f } = SHAPE
+function knobSegments({ center: c, waveA, waveB }, tabDepth = 1) {
+  const { neck, head, rise, flare } = SHAPE
+  const n = neck * tabDepth
+  const r = head * tabDepth
+  const h = rise * tabDepth
+  const f = flare * tabDepth
+  waveA *= tabDepth
+  waveB *= tabDepth
   const hc = h + r * 0.9
   const a = c - n - f
   const b = c + n + f
@@ -75,7 +81,7 @@ function knobSegments({ center: c, waveA, waveB }) {
   ]
 }
 
-function edgePath(side, isTab, edge, width, height, flat = false) {
+function edgePath(side, isTab, edge, width, height, flat = false, tabDepth = 1) {
   if (flat) {
     if (side === 'top') return `L ${width} 0`
     if (side === 'right') return `L ${width} ${height}`
@@ -98,7 +104,7 @@ function edgePath(side, isTab, edge, width, height, flat = false) {
     return [round2(x), round2(y)]
   }
 
-  let segments = knobSegments(edge)
+  let segments = knobSegments(edge, tabDepth)
   // bottom and left edges are walked backwards, so flip the segment order
   if (reverse) segments = [...segments].reverse().map(([p0, c1, c2, p1]) => [p1, c2, c1, p0])
 
@@ -128,10 +134,10 @@ export function getPiecePath(piece, grid) {
 
   return [
   'M 0 0',
-  edgePath('top', topTab, top, width, height, top === null),
-  edgePath('right', rightTab, right, width, height, right === null),
-  edgePath('bottom', bottomTab, bottom, width, height, bottom === null),
-  edgePath('left', leftTab, left, width, height, left === null),
+  edgePath('top', topTab, top, width, height, top === null, grid.tabDepth),
+  edgePath('right', rightTab, right, width, height, right === null, grid.tabDepth),
+  edgePath('bottom', bottomTab, bottom, width, height, bottom === null, grid.tabDepth),
+  edgePath('left', leftTab, left, width, height, left === null, grid.tabDepth),
   'Z',
 ].join(' ')
 }
@@ -167,6 +173,7 @@ export async function generatePuzzlePieces({
   boardWidth = 1800,
   seed = '',
   shuffleRotation = false,
+  tabDepth = 1,
   layoutSeed,
   onProgress = () => {},
   signal,
@@ -186,6 +193,7 @@ export async function generatePuzzlePieces({
     height: rows * cellSize,
     count,
     seed: String(seed),
+    tabDepth: clamp(Number(tabDepth) || 0, 0, 1.6),
   }
 
   // Size the scatter ring so there is a free spot for every piece

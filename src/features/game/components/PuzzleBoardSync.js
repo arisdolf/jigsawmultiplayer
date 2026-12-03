@@ -61,7 +61,7 @@ export function usePuzzleBoardSync(runtime, renderer) {
         return
       }
       const imageRotation = normalizeImageRotation(level.imageRotation)
-      const imageAspect = imageRotation % 180
+      const imageAspect = level.boardShape === 'circle' ? 1 : imageRotation % 180
         ? image.naturalHeight / image.naturalWidth
         : image.naturalWidth / image.naturalHeight
       setGeneration({ progress: 0, ready: false, error: '' })
@@ -90,7 +90,7 @@ export function usePuzzleBoardSync(runtime, renderer) {
               if (workerRef.current === worker) workerRef.current = null
               reject(error)
             }
-            worker.postMessage({ pieceCount: level.pieceCount, imageAspect, seed: level.id, layoutSeed: level.layoutSeed, shuffleRotation: Boolean(level.allowRotation) })
+            worker.postMessage({ pieceCount: level.pieceCount, imageAspect, seed: level.id, layoutSeed: level.layoutSeed, shuffleRotation: Boolean(level.allowRotation), tabDepth: level.boardShape === 'circle' ? Number(level.shapeOptions?.tabDepth) / 9 : 1 })
           })
         } else {
           generated = await generatePuzzlePieces({
@@ -99,6 +99,7 @@ export function usePuzzleBoardSync(runtime, renderer) {
             seed: level.id,
             layoutSeed: level.layoutSeed,
             shuffleRotation: Boolean(level.allowRotation),
+            tabDepth: level.boardShape === 'circle' ? Number(level.shapeOptions?.tabDepth) / 9 : 1,
             onProgress: (progress) => !cancelled && setGeneration((current) => ({ ...current, progress })),
           })
         }
@@ -196,7 +197,7 @@ export function usePuzzleBoardSync(runtime, renderer) {
       workerRef.current = null
     }
   }, [
-    level.id, level.layoutSeed, level.imageURL, level.imageRotation, level.pieceCount, level.allowRotation,
+    level.id, level.layoutSeed, level.imageURL, level.imageRotation, level.pieceCount, level.allowRotation, level.boardShape, level.shapeOptions?.tabDepth,
     resetToken, isHost, prepare, roomPiecesRef, onGenerated, onReadyChange,
     applyAllGroupOffsets, boardImageRef, buildSprite, canvasBudgetRef, drawRef, fittedRef,
     flashingRef, gridRef, indexRef, markDirty, pathCacheRef, piecesRef, placedLayerRef,

@@ -1,4 +1,4 @@
-﻿import { ArrowRight, ArrowUpRight, Check, Compass, Heart, MoveRight, Puzzle, Sparkles, UsersRound } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Compass, Heart, MoveRight, Puzzle, Sparkles, Star, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { IMAGE_ERROR_PLACEHOLDER, setImageFallback } from '../../../shared/utils/imageFallback'
 import { normalizeRotation } from '../../game/utils/puzzlePresentation'
@@ -76,15 +76,15 @@ export default function HomePage({
             <>
               <div className="hero-image-frame"><img className={featuredRotation % 180 ? 'is-quarter-turn' : undefined} src={featuredImageURL || IMAGE_ERROR_PLACEHOLDER} alt={featured.imageAlt || ''} onLoad={rememberFeaturedImage} onError={setImageFallback} style={{ '--level-image-rotation': `${featuredRotation}deg` }} /></div>
               <div className="hero-image-wash" />
-              <div className="hero-art-topline"><span className="hero-art-tag"><span className="tiny-sparkle">✦</span> {recentLevel ? 'LAST PLAYED' : "TODAY'S PUZZLE"}</span><span className="hero-art-index">{String(featured.order).padStart(2, '0')} / {levels.length}</span></div>
+              <div className="hero-art-topline"><span className="hero-art-tag"><Star className="tiny-sparkle" size={13} aria-hidden="true" /> {recentLevel ? 'LAST PLAYED' : "TODAY'S PUZZLE"}</span><span className="hero-art-index">{String(featured.order).padStart(2, '0')} / {levels.length}</span></div>
               <div className="hero-art-caption"><div><p>{recentLevel ? 'Pick up where you left off' : 'Start with something lovely'}</p><h2>{featured.title}</h2><span>{featured.pieceCount.toLocaleString()} pieces <i /> {featured.difficulty}</span></div><button type="button" className="hero-art-play" aria-label={`Play ${featured.title}`} onClick={() => onPlay(featured)}><ArrowUpRight size={19} /></button></div>
 
             </>
           ) : (
             <div className="hero-art-empty"><Puzzle size={42} /><strong>Your next table is taking shape.</strong><span>{error || 'Connect Firebase or load the local puzzle library to begin.'}</span>{error && <button type="button" className="button button-quiet" onClick={onRetry}>Try again</button>}</div>
           )}
-          <div className="hero-doodle doodle-one" aria-hidden="true">✳</div>
-          <div className="hero-doodle doodle-two" aria-hidden="true">✦</div>
+          <Sparkles className="hero-doodle doodle-one" size={25} aria-hidden="true" />
+          <Star className="hero-doodle doodle-two" size={20} aria-hidden="true" />
         </div>
       </section>
 
